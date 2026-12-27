@@ -107,8 +107,9 @@ describe("TransactionsPage", () => {
 
     expect(await screen.findByText("Mess Lunch")).toBeInTheDocument();
     expect(screen.getByText("GitHub Student Stipend")).toBeInTheDocument();
-    expect(screen.getByText("-₹120")).toBeInTheDocument();
-    expect(screen.getByText("+$50")).toBeInTheDocument();
+    expect(screen.getAllByText("-₹120").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("+$50").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Showing 1–2 of 2/)).toBeInTheDocument();
 
     const searchInput = screen.getByPlaceholderText("Search title or note…");
     await user.type(searchInput, "Mess");

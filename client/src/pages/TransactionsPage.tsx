@@ -72,6 +72,16 @@ export function TransactionsPage() {
     queryFn: spendifyApi.getCategories,
   });
 
+  const dateRangeInvalid = Boolean(fromDate && toDate && fromDate > toDate);
+  const activeFilterCount = [
+    search.trim(),
+    typeFilter,
+    categoryFilter,
+    currencyFilter,
+    fromDate,
+    toDate,
+  ].filter(Boolean).length;
+
   const { data: txData, isPending, isError, error } = useQuery({
     queryKey: [
       "transactions",
@@ -85,6 +95,7 @@ export function TransactionsPage() {
         page,
       },
     ],
+    enabled: !dateRangeInvalid,
     queryFn: () =>
       spendifyApi.getTransactions({
         search: search.trim() || undefined,
@@ -137,6 +148,23 @@ export function TransactionsPage() {
   const preferredCurrency = me?.currencyCode ?? "INR";
   const categories = categoriesData?.items ?? [];
   const transactions = txData?.items ?? [];
+
+  const pageCurrencyTotals = transactions.reduce<
+    Record<string, { incomeMinor: number; expenseMinor: number }>
+  >((acc, tx) => {
+    const bucket = (acc[tx.currencyCode] ??= {
+      incomeMinor: 0,
+      expenseMinor: 0,
+    });
+    if (tx.type === "income") bucket.incomeMinor += tx.amountMinor;
+    else bucket.expenseMinor += tx.amountMinor;
+    return acc;
+  }, {});
+
+  const rangeStart = txData ? (txData.page - 1) * txData.limit + 1 : 0;
+  const rangeEnd = txData
+    ? Math.min(txData.total, txData.page * txData.limit)
+    : 0;
 
   function openNewModal(txType: TransactionType) {
     setEditingTx(null);
@@ -450,7 +478,11 @@ export function TransactionsPage() {
               className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 text-xs font-medium text-slate-200 hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset</span>
+              <span>
+                {activeFilterCount > 0
+                  ? `Reset (${activeFilterCount})`
+                  : "Reset"}
+              </span>
             </button>
           </div>
         </div>
@@ -493,7 +525,51 @@ export function TransactionsPage() {
             />
           </div>
         </div>
+
+        {dateRangeInvalid ? (
+          <p
+            role="status"
+            aria-live="polite"
+            className="mt-3 rounded-xl border border-rose-500/35 bg-rose-950/40 px-3 py-2 text-xs text-rose-200"
+          >
+            From date must be on or before To date.
+          </p>
+        ) : null}
       </section>
+
+      {/* Per-currency visible totals (never combined across currencies) */}
+      {Object.keys(pageCurrencyTotals).length > 0 ? (
+        <div
+          aria-label="Visible totals per currency"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {Object.entries(pageCurrencyTotals).map(([code, totals]) => {
+            const cur = code as CurrencyCode;
+            const net = totals.incomeMinor - totals.expenseMinor;
+            return (
+              <div
+                key={code}
+                className="lunar-card flex flex-wrap items-center gap-3 rounded-xl px-3.5 py-2 text-xs"
+              >
+                <span className="font-semibold text-violet-200">{code}</span>
+                <span className="font-mono-num text-emerald-300">
+                  +{formatMoneyMinor(totals.incomeMinor, cur)}
+                </span>
+                <span className="font-mono-num text-slate-300">
+                  -{formatMoneyMinor(totals.expenseMinor, cur)}
+                </span>
+                <span
+                  className={`font-mono-num font-semibold ${
+                    net >= 0 ? "text-white" : "text-rose-300"
+                  }`}
+                >
+                  Net {formatMoneyMinor(net, cur)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
 
       {/* Transaction History */}
       <section className="lunar-card overflow-hidden rounded-2xl">
@@ -612,8 +688,8 @@ export function TransactionsPage() {
         {txData && txData.total > 0 ? (
           <div className="flex items-center justify-between border-t border-slate-800/80 px-4 py-3 text-xs text-slate-400 sm:px-6">
             <span>
-              Page {txData.page} of {txData.totalPages} • {txData.total}{" "}
-              {txData.total === 1 ? "entry" : "entries"}
+              Showing {rangeStart}–{rangeEnd} of {txData.total} • Page{" "}
+              {txData.page} of {txData.totalPages}
             </span>
             <div className="flex items-center gap-2">
               <button
