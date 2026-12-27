@@ -4,16 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   Bell,
-  Check,
   LayoutDashboard,
   LogOut,
   Settings,
   Wallet,
 } from "lucide-react";
 import { BrandMark } from "../BrandMark";
+import { NotificationsPopover } from "./NotificationsPopover";
 import { spendifyApi } from "../../lib/api";
 import { signOut, useSession } from "../../lib/auth-client";
-import { formatRelativeTime } from "../../lib/format";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -62,11 +61,12 @@ export function AppShell() {
     staleTime: 30_000,
   });
 
-  const { data: notificationsData } = useQuery({
-    queryKey: ["notifications"],
-    queryFn: () => spendifyApi.getNotifications(10),
-    enabled: notifOpen && Boolean(session?.user),
-  });
+  const { data: notificationsData, isPending: isNotificationsLoading } =
+    useQuery({
+      queryKey: ["notifications"],
+      queryFn: () => spendifyApi.getNotifications(10),
+      enabled: notifOpen && Boolean(session?.user),
+    });
 
   const markReadMutation = useMutation({
     mutationFn: spendifyApi.markNotificationRead,
@@ -106,7 +106,14 @@ export function AppShell() {
     .join("");
 
   return (
-    <div className="min-h-dvh pb-24 md:pb-10">
+    <div className="min-h-dvh pb-28 md:pb-12">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-violet-600 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop & Mobile Top Navigation Header */}
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b18]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -167,7 +174,9 @@ export function AppShell() {
             >
               <Bell className="h-4 w-4" strokeWidth={1.75} />
               {unreadCount > 0 ? (
-                <span className="absolute right-2 top-2 flex h-2.5 w-2.5 rounded-full bg-violet-400 ring-2 ring-[#070b18]" />
+                <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-violet-500 px-1 py-0.5 font-mono-num text-[10px] font-semibold leading-none text-white ring-2 ring-[#070b18]">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
               ) : null}
             </button>
 
@@ -204,73 +213,26 @@ export function AppShell() {
               <span className="hidden sm:inline">Sign out</span>
             </button>
 
-            {/* Notifications Popover */}
             {notifOpen ? (
-              <div
-                role="region"
-                aria-label="Notifications"
-                className="lunar-card absolute right-0 top-14 z-40 w-[min(92vw,22rem)] rounded-2xl p-4 shadow-2xl shadow-black/60"
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-white">
-                    Notifications
-                  </h2>
-                  {unreadCount > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => markAllMutation.mutate()}
-                      disabled={markAllMutation.isPending}
-                      className="text-xs font-medium text-violet-300 hover:text-violet-200"
-                    >
-                      Mark all read
-                    </button>
-                  ) : null}
-                </div>
-
-                {!notificationsData?.items.length ? (
-                  <p className="py-4 text-center text-xs text-slate-400">
-                    No notifications right now.
-                  </p>
-                ) : (
-                  <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                    {notificationsData.items.map((item) => (
-                      <li
-                        key={item.id}
-                        className={`rounded-xl border p-3 text-xs ${
-                          item.isRead
-                            ? "border-slate-800/70 bg-slate-950/40 text-slate-400"
-                            : "border-violet-500/30 bg-violet-950/25 text-slate-200"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="font-medium text-white">{item.title}</p>
-                          {!item.isRead ? (
-                            <button
-                              type="button"
-                              onClick={() => markReadMutation.mutate(item.id)}
-                              aria-label="Mark notification as read"
-                              className="rounded-md p-1 text-violet-300 hover:bg-violet-500/20"
-                            >
-                              <Check className="h-3.5 w-3.5" />
-                            </button>
-                          ) : null}
-                        </div>
-                        <p className="mt-1 leading-relaxed">{item.message}</p>
-                        <p className="mt-1.5 text-[10px] text-slate-500">
-                          {formatRelativeTime(item.createdAt)}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <NotificationsPopover
+                items={notificationsData?.items ?? []}
+                unreadCount={unreadCount}
+                isLoading={isNotificationsLoading}
+                isMarkingAll={markAllMutation.isPending}
+                onMarkRead={(id) => markReadMutation.mutate(id)}
+                onMarkAllRead={() => markAllMutation.mutate()}
+              />
             ) : null}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-7xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
+      >
         <Outlet />
       </main>
 
