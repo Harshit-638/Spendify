@@ -20,6 +20,18 @@ export function useTheme(): ThemeContextValue {
   return context;
 }
 
+export function useOptionalTheme(): ThemeContextValue {
+  const context = useContext(ThemeContext);
+  return (
+    context ?? {
+      theme: "dark",
+      resolvedTheme: "dark",
+      setTheme: () => {},
+      toggleTheme: () => {},
+    }
+  );
+}
+
 export function useResolvedTheme(): ResolvedTheme {
   const context = useContext(ThemeContext);
   return context?.resolvedTheme ?? "dark";

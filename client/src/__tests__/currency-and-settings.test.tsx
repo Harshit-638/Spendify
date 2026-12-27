@@ -10,6 +10,7 @@ import {
   parseMajorToMinor,
 } from "@spendify/shared";
 import { SettingsPage } from "../pages/SettingsPage";
+import { ThemeProvider } from "../lib/theme";
 
 const mockGetMe = vi.fn();
 const mockUpdateMe = vi.fn();
@@ -26,9 +27,11 @@ function renderSettingsPage() {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={client}>
-      <SettingsPage />
-    </QueryClientProvider>,
+    <ThemeProvider>
+      <QueryClientProvider client={client}>
+        <SettingsPage />
+      </QueryClientProvider>
+    </ThemeProvider>,
   );
 }
 
@@ -146,5 +149,25 @@ describe("SettingsPage multi-currency selector", () => {
 
     await user.click(screen.getByRole("button", { name: "Reset changes" }));
     expect(select.value).toBe("INR");
+  });
+
+  it("switches between Moonlight Galaxy, Sunrise Glow, and System themes and persists selection", async () => {
+    window.localStorage.removeItem("spendify-theme");
+    const user = userEvent.setup();
+    renderSettingsPage();
+
+    const sunriseOption = await screen.findByRole("radio", {
+      name: /Sunrise Glow/i,
+    });
+    await user.click(sunriseOption);
+
+    expect(sunriseOption).toHaveAttribute("aria-checked", "true");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(window.localStorage.getItem("spendify-theme")).toBe("light");
+
+    const systemOption = screen.getByRole("radio", { name: /System/i });
+    await user.click(systemOption);
+    expect(systemOption).toHaveAttribute("aria-checked", "true");
+    expect(window.localStorage.getItem("spendify-theme")).toBe("system");
   });
 });

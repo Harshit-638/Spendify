@@ -1,6 +1,15 @@
 import { useEffect, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, RotateCcw, Save, UserCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  Monitor,
+  Moon,
+  RotateCcw,
+  Save,
+  ShieldCheck,
+  Sun,
+  UserCheck,
+} from "lucide-react";
 import {
   CURRENCY_LIST,
   CURRENCY_META,
@@ -9,9 +18,56 @@ import {
   type CurrencyCode,
 } from "@spendify/shared";
 import { spendifyApi } from "../lib/api";
+import {
+  useOptionalTheme,
+  type ThemePreference,
+} from "../lib/theme-context";
+
+const THEME_OPTIONS: {
+  id: ThemePreference;
+  title: string;
+  subtitle: string;
+  icon: typeof Moon;
+  previewBg: string;
+  previewCard: string;
+  previewAccent: string;
+  previewSecondary: string;
+}[] = [
+  {
+    id: "dark",
+    title: "Moonlight Galaxy",
+    subtitle: "Midnight navy, stars, and aurora",
+    icon: Moon,
+    previewBg: "linear-gradient(135deg, #060914 0%, #0f172a 100%)",
+    previewCard: "rgba(30, 41, 59, 0.85)",
+    previewAccent: "#8B5CF6",
+    previewSecondary: "#34D399",
+  },
+  {
+    id: "light",
+    title: "Sunrise Glow",
+    subtitle: "Warm ivory, peach sky, soft light",
+    icon: Sun,
+    previewBg: "linear-gradient(135deg, #FDF8F1 0%, #FDE8D7 100%)",
+    previewCard: "#FFFFFF",
+    previewAccent: "#6D4AFF",
+    previewSecondary: "#EA6C2F",
+  },
+  {
+    id: "system",
+    title: "System",
+    subtitle: "Follow device preference",
+    icon: Monitor,
+    previewBg: "linear-gradient(135deg, #0F172A 50%, #FBF7F1 50%)",
+    previewCard: "rgba(139, 92, 246, 0.16)",
+    previewAccent: "#6D4AFF",
+    previewSecondary: "#60A5FA",
+  },
+];
 
 export function SettingsPage() {
   const queryClient = useQueryClient();
+  const { theme, resolvedTheme, setTheme } = useOptionalTheme();
 
   const currencyId = useId();
   const universityId = useId();
@@ -140,36 +196,47 @@ export function SettingsPage() {
   };
 
   if (isPending) {
-    return (
-      <div className="lunar-card h-72 animate-pulse rounded-2xl p-6" />
-    );
+    return <div className="lunar-card h-72 animate-pulse rounded-2xl p-6" />;
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">
-          Student Account &amp; Currency
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Account, Appearance &amp; Currency
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Choose your preferred display currency, campus details, and spending
-          guardrails. Existing records keep their original currency.
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
+          Switch between Moonlight Galaxy and Sunrise Glow, set your preferred
+          currency, and configure budget guardrails.
         </p>
       </div>
 
+      {/* Section 1: Profile Summary */}
       {profile ? (
         <section
           aria-label="Account summary"
           className="lunar-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5"
         >
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">
+            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
               {profile.name}
             </p>
-            <p className="truncate text-xs text-slate-400">{profile.email}</p>
+            <p className="truncate text-xs text-[var(--text-muted)]">
+              {profile.email}
+            </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs text-slate-200">
-            <UserCheck className="h-3.5 w-3.5 text-emerald-400" />
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
+            style={{
+              borderColor: "var(--border-subtle)",
+              backgroundColor: "var(--surface-elevated)",
+              color: "var(--text-primary)",
+            }}
+          >
+            <UserCheck
+              className="h-3.5 w-3.5"
+              style={{ color: "var(--positive)" }}
+            />
             <span>
               {profile.emailVerified ? "Verified account" : "Active session"}
             </span>
@@ -177,17 +244,125 @@ export function SettingsPage() {
         </section>
       ) : null}
 
+      {/* Section 2: Appearance / Theme Selector */}
+      <section aria-label="Appearance" className="lunar-card rounded-2xl p-5 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Appearance
+            </h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Active theme:{" "}
+              <span className="font-medium text-[var(--text-primary)]">
+                {resolvedTheme === "dark" ? "Moonlight Galaxy" : "Sunrise Glow"}
+              </span>
+              {theme === "system" ? " (via System)" : ""}
+            </p>
+          </div>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-label="Theme preference"
+          className="grid gap-3 sm:grid-cols-3"
+        >
+          {THEME_OPTIONS.map((option) => {
+            const Icon = option.icon;
+            const selected = theme === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setTheme(option.id)}
+                className="flex flex-col rounded-2xl border p-3.5 text-left transition-all"
+                style={{
+                  backgroundColor: selected
+                    ? "var(--accent-primary-soft)"
+                    : "var(--surface-elevated)",
+                  borderColor: selected
+                    ? "var(--border-strong)"
+                    : "var(--border-subtle)",
+                  boxShadow: selected
+                    ? "inset 0 0 0 1px var(--border-strong)"
+                    : undefined,
+                }}
+              >
+                {/* Mini Theme Preview Swatch */}
+                <div
+                  aria-hidden="true"
+                  className="mb-3 flex h-14 w-full items-center justify-between rounded-xl border px-3"
+                  style={{
+                    background: option.previewBg,
+                    borderColor: "var(--border-subtle)",
+                  }}
+                >
+                  <div
+                    className="flex h-7 w-16 flex-col justify-center gap-1 rounded-md px-2"
+                    style={{ backgroundColor: option.previewCard }}
+                  >
+                    <span
+                      className="h-1.5 w-8 rounded-full"
+                      style={{ backgroundColor: option.previewAccent }}
+                    />
+                    <span
+                      className="h-1 w-5 rounded-full"
+                      style={{ backgroundColor: option.previewSecondary }}
+                    />
+                  </div>
+                  <span
+                    className="h-4 w-4 rounded-full"
+                    style={{
+                      backgroundColor:
+                        option.id === "light"
+                          ? "#FDBA74"
+                          : option.id === "dark"
+                            ? "#E2E8F0"
+                            : option.previewAccent,
+                    }}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Icon
+                    className="h-4 w-4 shrink-0"
+                    style={{
+                      color: selected
+                        ? "var(--accent-primary)"
+                        : "var(--text-muted)",
+                    }}
+                  />
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
+                    {option.title}
+                  </span>
+                </div>
+                <span className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  {option.subtitle}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section 3 & 4: Currency, Limits, Campus & Notifications */}
       <form
         onSubmit={handleSubmit}
-        className="lunar-card space-y-5 rounded-3xl p-6 sm:p-8"
+        className="lunar-card space-y-5 rounded-2xl p-6 sm:p-7"
       >
         {savedNotice ? (
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-950/35 px-4 py-3 text-sm text-emerald-200"
+            className="flex items-center gap-2 rounded-xl border px-4 py-3 text-sm"
+            style={{
+              borderColor: "var(--positive)",
+              backgroundColor: "var(--positive-soft)",
+              color: "var(--positive)",
+            }}
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{savedNotice}</span>
           </div>
         ) : null}
@@ -196,7 +371,12 @@ export function SettingsPage() {
           <div
             role="status"
             aria-live="polite"
-            className="rounded-xl border border-rose-500/35 bg-rose-950/40 px-4 py-3 text-sm text-rose-200"
+            className="rounded-xl border px-4 py-3 text-sm"
+            style={{
+              borderColor: "var(--negative)",
+              backgroundColor: "var(--negative-soft)",
+              color: "var(--negative)",
+            }}
           >
             {formError}
           </div>
@@ -206,7 +386,7 @@ export function SettingsPage() {
           <div>
             <label
               htmlFor={currencyId}
-              className="mb-1.5 block text-sm font-medium text-slate-200"
+              className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
             >
               Preferred Currency
             </label>
@@ -216,7 +396,7 @@ export function SettingsPage() {
               onChange={(e) =>
                 handleCurrencyChange(e.target.value as CurrencyCode)
               }
-              className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
             >
               {CURRENCY_LIST.map((item) => (
                 <option key={item.code} value={item.code}>
@@ -224,7 +404,7 @@ export function SettingsPage() {
                 </option>
               ))}
             </select>
-            <p className="mt-1.5 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-muted)]">
               Selected: {selectedMeta.name} ({selectedMeta.code},{" "}
               {selectedMeta.symbol}) • {selectedMeta.decimals} decimal places
             </p>
@@ -233,7 +413,7 @@ export function SettingsPage() {
           <div>
             <label
               htmlFor={universityId}
-              className="mb-1.5 block text-sm font-medium text-slate-200"
+              className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
             >
               College or University
             </label>
@@ -244,7 +424,7 @@ export function SettingsPage() {
               value={universityName}
               onChange={(e) => setUniversityName(e.target.value)}
               placeholder="Optional"
-              className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
             />
           </div>
         </div>
@@ -253,7 +433,7 @@ export function SettingsPage() {
           <div>
             <label
               htmlFor={monthlyLimitId}
-              className="mb-1.5 block text-sm font-medium text-slate-200"
+              className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
             >
               Monthly Budget Cap ({selectedMeta.code} • {selectedMeta.symbol})
             </label>
@@ -265,14 +445,14 @@ export function SettingsPage() {
               inputMode={selectedMeta.decimals === 0 ? "numeric" : "decimal"}
               value={monthlyLimitMajor}
               onChange={(e) => setMonthlyLimitMajor(e.target.value)}
-              className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-12 w-full rounded-xl px-3.5 font-mono-num text-base focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor={dailyLimitId}
-              className="mb-1.5 block text-sm font-medium text-slate-200"
+              className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
             >
               Daily Spending Limit ({selectedMeta.code} • {selectedMeta.symbol})
             </label>
@@ -284,43 +464,49 @@ export function SettingsPage() {
               inputMode={selectedMeta.decimals === 0 ? "numeric" : "decimal"}
               value={dailyLimitMajor}
               onChange={(e) => setDailyLimitMajor(e.target.value)}
-              className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-12 w-full rounded-xl px-3.5 font-mono-num text-base focus:outline-none"
             />
           </div>
         </div>
 
-        <fieldset className="space-y-3 rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <fieldset
+          className="space-y-3 rounded-2xl border p-4"
+          style={{
+            borderColor: "var(--border-subtle)",
+            backgroundColor: "var(--surface-elevated)",
+          }}
+        >
+          <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Notification Preferences
           </legend>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 text-sm text-slate-200">
+          <label className="flex cursor-pointer items-center justify-between gap-3 text-sm text-[var(--text-primary)]">
             <span>Budget threshold alerts (80% &amp; 100%)</span>
             <input
               type="checkbox"
               checked={notifyBudgetAlerts}
               onChange={(e) => setNotifyBudgetAlerts(e.target.checked)}
-              className="h-4 w-4 accent-violet-500"
+              className="h-4 w-4 accent-[var(--accent-primary)]"
             />
           </label>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 text-sm text-slate-200">
+          <label className="flex cursor-pointer items-center justify-between gap-3 text-sm text-[var(--text-primary)]">
             <span>Borrow &amp; Lend due-date reminders</span>
             <input
               type="checkbox"
               checked={notifyDebtReminders}
               onChange={(e) => setNotifyDebtReminders(e.target.checked)}
-              className="h-4 w-4 accent-violet-500"
+              className="h-4 w-4 accent-[var(--accent-primary)]"
             />
           </label>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 text-sm text-slate-200">
+          <label className="flex cursor-pointer items-center justify-between gap-3 text-sm text-[var(--text-primary)]">
             <span>Savings goal milestone alerts</span>
             <input
               type="checkbox"
               checked={notifyGoalMilestones}
               onChange={(e) => setNotifyGoalMilestones(e.target.checked)}
-              className="h-4 w-4 accent-violet-500"
+              className="h-4 w-4 accent-[var(--accent-primary)]"
             />
           </label>
         </fieldset>
@@ -329,7 +515,7 @@ export function SettingsPage() {
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-500 disabled:opacity-60"
+            className="spendify-btn-primary inline-flex min-h-12 items-center gap-2 rounded-xl px-5 text-sm font-semibold disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             <span>{mutation.isPending ? "Saving…" : "Save preferences"}</span>
@@ -339,13 +525,39 @@ export function SettingsPage() {
             type="button"
             onClick={resetToSaved}
             disabled={mutation.isPending}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 text-sm font-medium text-slate-200 hover:border-slate-600 hover:text-white disabled:opacity-60"
+            className="spendify-btn-secondary inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-sm font-medium disabled:opacity-60"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Reset changes</span>
           </button>
         </div>
       </form>
+
+      {/* Section 5: Account Security Info */}
+      <section
+        aria-label="Account security"
+        className="lunar-card flex items-start gap-3 rounded-2xl p-5"
+      >
+        <div
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+          style={{
+            backgroundColor: "var(--positive-soft)",
+            color: "var(--positive)",
+          }}
+        >
+          <ShieldCheck className="h-4 w-4" />
+        </div>
+        <div className="text-xs leading-relaxed text-[var(--text-muted)]">
+          <p className="text-sm font-semibold text-[var(--text-primary)]">
+            Account Security
+          </p>
+          <p className="mt-1">
+            Your Spendify session uses HttpOnly cookies backed by Better Auth
+            and PostgreSQL. All financial records remain scoped exclusively to
+            your authenticated student account.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
