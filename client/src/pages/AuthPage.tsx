@@ -269,8 +269,42 @@ export function AuthPage({ mode }: AuthPageProps) {
               Calm money clarity for student life.
             </h1>
             <p className="max-w-lg text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              Keep allowances, hostel expenses, shared friend splits, and
-              semester savings goals organized in one calm workspace.
+              Keep allowances, hostel expenses, monthly budgets, and semester
+              savings goals organized in one peaceful workspace.
+            </p>
+          </div>
+
+          <div className="lunar-card relative h-36 overflow-hidden rounded-2xl">
+            <img
+              src={
+                isDark
+                  ? "/landscapes/aurora-norway.webp"
+                  : "/landscapes/netherlands-windmill.webp"
+              }
+              alt={
+                isDark
+                  ? "Aurora borealis over snowy Norwegian peaks"
+                  : "Classic Dutch windmills illuminated by golden sunset sky"
+              }
+              width={1440}
+              height={900}
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background: isDark
+                  ? "linear-gradient(180deg, rgba(6,9,20,0.12) 0%, rgba(6,9,20,0.82) 100%)"
+                  : "linear-gradient(180deg, rgba(250,246,240,0.08) 0%, rgba(23,29,54,0.72) 100%)",
+              }}
+            />
+            <p className="absolute bottom-3 left-4 text-xs font-medium text-white">
+              {isDark
+                ? "Moonlight Galaxy · Norway Northern Lights"
+                : "Sunrise & Sunset Nature · Kinderdijk, Netherlands"}
             </p>
           </div>
 
@@ -304,7 +338,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 
         {/* Auth Form Card */}
         <section className="lg:col-span-6">
-          <div className="lunar-card mx-auto w-full max-w-md rounded-3xl p-6 sm:p-8">
+          <div className="lunar-card mx-auto w-full max-w-md rounded-2xl p-6 sm:p-8">
             {/* Mode switch */}
             <div
               className="mb-6 grid grid-cols-2 gap-1 rounded-xl border p-1"

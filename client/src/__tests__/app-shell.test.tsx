@@ -110,13 +110,13 @@ describe("AppShell", () => {
     });
   });
 
-  it("toggles between Moonlight Galaxy and Sunrise Glow themes", async () => {
+  it("toggles between Moonlight Galaxy and Sunrise Nature themes", async () => {
     window.localStorage.removeItem("spendify-theme");
     const user = userEvent.setup();
     renderAppShell();
 
     const toggleButton = screen.getByRole("button", {
-      name: /Switch to Sunrise Glow light theme/i,
+      name: /Switch to Sunrise/i,
     });
     await user.click(toggleButton);
 
@@ -124,7 +124,7 @@ describe("AppShell", () => {
     expect(window.localStorage.getItem("spendify-theme")).toBe("light");
     expect(
       screen.getByRole("button", {
-        name: /Switch to Moonlight Galaxy dark theme/i,
+        name: /Switch to Moonlight/i,
       }),
     ).toBeInTheDocument();
   });

@@ -186,7 +186,7 @@ export function TransactionModal({
         role="dialog"
         aria-modal="true"
         aria-label={editingTransaction ? "Edit transaction" : "Add transaction"}
-        className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl p-6 sm:max-w-lg sm:rounded-3xl"
+        className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl p-6 sm:max-w-lg sm:rounded-2xl"
         style={{ backgroundColor: "var(--surface-card-strong)" }}
         onClick={(e) => e.stopPropagation()}
       >

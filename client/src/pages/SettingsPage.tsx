@@ -28,40 +28,39 @@ const THEME_OPTIONS: {
   title: string;
   subtitle: string;
   icon: typeof Moon;
+  previewImage?: string;
   previewBg: string;
   previewCard: string;
   previewAccent: string;
-  previewSecondary: string;
 }[] = [
   {
     id: "dark",
     title: "Moonlight Galaxy",
-    subtitle: "Midnight navy, stars, and aurora",
+    subtitle: "Mountains, moon, northern lights & falling stars",
     icon: Moon,
+    previewImage: "/landscapes/night-mountains.webp",
     previewBg: "linear-gradient(135deg, #060914 0%, #0f172a 100%)",
-    previewCard: "rgba(30, 41, 59, 0.85)",
+    previewCard: "rgba(15, 23, 42, 0.86)",
     previewAccent: "#8B5CF6",
-    previewSecondary: "#34D399",
   },
   {
     id: "light",
-    title: "Sunrise Glow",
-    subtitle: "Warm ivory, peach sky, soft light",
+    title: "Sunrise & Sunset Nature",
+    subtitle: "Golden sunlight, alpine peaks & classic landscapes",
     icon: Sun,
+    previewImage: "/landscapes/dolomites-sunrise.webp",
     previewBg: "linear-gradient(135deg, #FDF8F1 0%, #FDE8D7 100%)",
-    previewCard: "#FFFFFF",
+    previewCard: "rgba(255, 255, 255, 0.92)",
     previewAccent: "#6D4AFF",
-    previewSecondary: "#EA6C2F",
   },
   {
     id: "system",
     title: "System",
-    subtitle: "Follow device preference",
+    subtitle: "Match your device setting automatically",
     icon: Monitor,
-    previewBg: "linear-gradient(135deg, #0F172A 50%, #FBF7F1 50%)",
+    previewBg: "linear-gradient(135deg, #0F172A 50%, #FAF6F0 50%)",
     previewCard: "rgba(139, 92, 246, 0.16)",
     previewAccent: "#6D4AFF",
-    previewSecondary: "#60A5FA",
   },
 ];
 
@@ -206,8 +205,8 @@ export function SettingsPage() {
           Account, Appearance &amp; Currency
         </h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Switch between Moonlight Galaxy and Sunrise Glow, set your preferred
-          currency, and configure budget guardrails.
+          Switch between Moonlight Galaxy and Sunrise &amp; Sunset Nature, set
+          your preferred currency, and configure spending guardrails.
         </p>
       </div>
 
@@ -254,7 +253,9 @@ export function SettingsPage() {
             <p className="text-xs text-[var(--text-muted)]">
               Active theme:{" "}
               <span className="font-medium text-[var(--text-primary)]">
-                {resolvedTheme === "dark" ? "Moonlight Galaxy" : "Sunrise Glow"}
+                {resolvedTheme === "dark"
+                  ? "Moonlight Galaxy"
+                  : "Sunrise & Sunset Nature"}
               </span>
               {theme === "system" ? " (via System)" : ""}
             </p>
@@ -289,39 +290,39 @@ export function SettingsPage() {
                     : undefined,
                 }}
               >
-                {/* Mini Theme Preview Swatch */}
+                {/* Mini Landscape / Theme Preview Swatch */}
                 <div
                   aria-hidden="true"
-                  className="mb-3 flex h-14 w-full items-center justify-between rounded-xl border px-3"
+                  className="relative mb-3 flex h-16 w-full items-center justify-between overflow-hidden rounded-xl border px-3"
                   style={{
                     background: option.previewBg,
                     borderColor: "var(--border-subtle)",
                   }}
                 >
+                  {option.previewImage ? (
+                    <img
+                      src={option.previewImage}
+                      alt=""
+                      width={320}
+                      height={140}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  ) : null}
                   <div
-                    className="flex h-7 w-16 flex-col justify-center gap-1 rounded-md px-2"
+                    className="relative z-10 flex h-7 w-16 flex-col justify-center gap-1 rounded-md px-2 shadow-sm"
                     style={{ backgroundColor: option.previewCard }}
                   >
                     <span
-                      className="h-1.5 w-8 rounded-full"
+                      className="h-1.5 w-9 rounded-full"
                       style={{ backgroundColor: option.previewAccent }}
                     />
                     <span
-                      className="h-1 w-5 rounded-full"
-                      style={{ backgroundColor: option.previewSecondary }}
+                      className="h-1 w-6 rounded-full opacity-60"
+                      style={{ backgroundColor: option.previewAccent }}
                     />
                   </div>
-                  <span
-                    className="h-4 w-4 rounded-full"
-                    style={{
-                      backgroundColor:
-                        option.id === "light"
-                          ? "#FDBA74"
-                          : option.id === "dark"
-                            ? "#E2E8F0"
-                            : option.previewAccent,
-                    }}
-                  />
                 </div>
 
                 <div className="flex items-center gap-2">

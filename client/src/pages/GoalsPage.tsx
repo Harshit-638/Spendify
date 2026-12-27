@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
@@ -61,6 +61,18 @@ export function GoalsPage() {
   );
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!createOpen && !contributingGoal) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setCreateOpen(false);
+        setContributingGoal(null);
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [createOpen, contributingGoal]);
 
   const createMutation = useMutation({
     mutationFn: spendifyApi.createGoal,
@@ -401,10 +413,12 @@ export function GoalsPage() {
           aria-modal="true"
           aria-labelledby="create-goal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          onClick={() => setCreateOpen(false)}
         >
           <div
             className="lunar-card w-full max-w-md rounded-2xl p-6"
             style={{ backgroundColor: "var(--surface-card-strong)" }}
+            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <h2
@@ -563,10 +577,12 @@ export function GoalsPage() {
           aria-modal="true"
           aria-labelledby="contribute-goal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          onClick={() => setContributingGoal(null)}
         >
           <div
             className="lunar-card w-full max-w-sm rounded-2xl p-6"
             style={{ backgroundColor: "var(--surface-card-strong)" }}
+            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <h2

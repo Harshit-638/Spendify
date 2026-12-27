@@ -151,13 +151,13 @@ describe("SettingsPage multi-currency selector", () => {
     expect(select.value).toBe("INR");
   });
 
-  it("switches between Moonlight Galaxy, Sunrise Glow, and System themes and persists selection", async () => {
+  it("switches between Moonlight Galaxy, Sunrise & Sunset Nature, and System themes and persists selection", async () => {
     window.localStorage.removeItem("spendify-theme");
     const user = userEvent.setup();
     renderSettingsPage();
 
     const sunriseOption = await screen.findByRole("radio", {
-      name: /Sunrise Glow/i,
+      name: /Sunrise & Sunset Nature/i,
     });
     await user.click(sunriseOption);
 

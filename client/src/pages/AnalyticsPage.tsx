@@ -324,6 +324,7 @@ export function AnalyticsPage() {
                       outerRadius={80}
                       paddingAngle={3}
                       stroke="none"
+                      isAnimationActive={false}
                     >
                       {categories.map((entry) => (
                         <Cell

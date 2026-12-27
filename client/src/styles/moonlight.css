@@ -3,27 +3,25 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 /*
- * Spendify Dual Theme System
- * - Dark: Moonlight Galaxy
- * - Light: Sunrise Glow
+ * Spendify Master Visual Design Tokens
+ * Nature Meets Finance: Moonlight Galaxy (dark) × Sunrise & Sunset Nature (light)
  */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
   --bg-canvas: #060914;
-  --bg-subtle: #0b1120;
+  --bg-subtle: #0c1326;
   --bg-midnight: #060914;
   --bg-navy: #0b1120;
 
-  --surface-card: rgba(15, 23, 42, 0.78);
-  --surface-card-strong: rgba(19, 28, 54, 0.92);
-  --surface-lunar: rgba(15, 23, 42, 0.78);
-  --surface-elevated: rgba(23, 33, 61, 0.86);
-  --surface-sidebar: rgba(8, 13, 28, 0.86);
-  --surface-topbar: rgba(7, 11, 24, 0.78);
-  --surface-input: rgba(6, 10, 22, 0.78);
-  --surface-hover: rgba(30, 41, 75, 0.65);
+  --surface-card: rgba(15, 23, 42, 0.86);
+  --surface-card-strong: #101930;
+  --surface-lunar: rgba(15, 23, 42, 0.86);
+  --surface-elevated: rgba(24, 34, 62, 0.88);
+  --surface-topbar: rgba(7, 11, 24, 0.84);
+  --surface-input: rgba(8, 13, 28, 0.9);
+  --surface-hover: rgba(34, 46, 82, 0.65);
 
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
@@ -31,7 +29,7 @@
 
   --border-subtle: rgba(148, 163, 184, 0.16);
   --border-starlight: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(167, 139, 250, 0.36);
+  --border-strong: rgba(167, 139, 250, 0.38);
 
   --accent-primary: #8b5cf6;
   --accent-primary-hover: #7c3aed;
@@ -52,67 +50,66 @@
   --warning: #fbbf24;
   --warning-soft: rgba(251, 191, 36, 0.14);
 
-  --card-shadow: 0 14px 36px -16px rgba(2, 6, 23, 0.65);
-  --card-shadow-hover: 0 18px 42px -14px rgba(15, 10, 45, 0.72);
+  --card-shadow: 0 12px 30px -14px rgba(2, 6, 23, 0.62);
+  --card-shadow-hover: 0 16px 36px -14px rgba(15, 10, 45, 0.72);
   --focus-ring: rgba(167, 139, 250, 0.55);
 
   --chart-grid: rgba(148, 163, 184, 0.14);
   --chart-axis: #94a3b8;
-  --chart-tooltip-bg: #0b1120;
+  --chart-tooltip-bg: #0f172a;
   --chart-tooltip-border: rgba(167, 139, 250, 0.28);
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-canvas: #fbf7f1;
-  --bg-subtle: #f5ede1;
-  --bg-midnight: #fbf7f1;
-  --bg-navy: #f5ede1;
+  --bg-canvas: #faf6f0;
+  --bg-subtle: #f3ebe0;
+  --bg-midnight: #faf6f0;
+  --bg-navy: #f3ebe0;
 
-  --surface-card: rgba(255, 253, 250, 0.90);
+  --surface-card: #ffffff;
   --surface-card-strong: #ffffff;
-  --surface-lunar: rgba(255, 253, 250, 0.90);
-  --surface-elevated: #fff3e6;
-  --surface-sidebar: rgba(255, 250, 244, 0.92);
-  --surface-topbar: rgba(253, 248, 242, 0.86);
+  --surface-lunar: #ffffff;
+  --surface-elevated: #faf4ec;
+  --surface-topbar: rgba(250, 246, 240, 0.9);
   --surface-input: #ffffff;
-  --surface-hover: rgba(124, 58, 237, 0.06);
+  --surface-hover: rgba(109, 74, 255, 0.06);
 
   --text-primary: #171d36;
   --text-secondary: #434c66;
-  --text-muted: #6c6662;
+  --text-muted: #69625d;
 
-  --border-subtle: rgba(120, 96, 136, 0.14);
-  --border-starlight: rgba(120, 96, 136, 0.14);
-  --border-strong: rgba(109, 74, 255, 0.30);
+  --border-subtle: rgba(110, 92, 120, 0.14);
+  --border-starlight: rgba(110, 92, 120, 0.14);
+  --border-strong: rgba(109, 74, 255, 0.34);
 
   --accent-primary: #6d4aff;
   --accent-primary-hover: #5b38eb;
-  --accent-primary-soft: rgba(109, 74, 255, 0.10);
+  --accent-primary-soft: rgba(109, 74, 255, 0.1);
   --accent-violet: #6d4aff;
 
-  --accent-secondary: #ea6c2f;
-  --accent-secondary-soft: rgba(234, 108, 47, 0.12);
-  --accent-blue: #ea6c2f;
+  --accent-secondary: #d96b27;
+  --accent-secondary-soft: rgba(217, 107, 39, 0.11);
+  --accent-blue: #d96b27;
 
   --positive: #15803d;
-  --positive-soft: rgba(21, 128, 61, 0.10);
+  --positive-soft: rgba(21, 128, 61, 0.1);
   --accent-mint: #15803d;
 
   --negative: #cf3f58;
-  --negative-soft: rgba(207, 63, 88, 0.10);
+  --negative-soft: rgba(207, 63, 88, 0.1);
 
-  --warning: #c26a0a;
+  --warning: #b45d09;
   --warning-soft: rgba(217, 119, 6, 0.11);
 
-  --card-shadow: 0 10px 28px -12px rgba(128, 86, 62, 0.12);
-  --card-shadow-hover: 0 14px 32px -10px rgba(109, 74, 255, 0.14);
-  --focus-ring: rgba(109, 74, 255, 0.40);
+  --card-shadow: 0 8px 24px -12px rgba(72, 52, 42, 0.1);
+  --card-shadow-hover: 0 12px 28px -10px rgba(109, 74, 255, 0.14);
+  --focus-ring: rgba(109, 74, 255, 0.42);
 
-  --chart-grid: rgba(115, 102, 125, 0.14);
-  --chart-axis: #6c6662;
-  --chart-tooltip-bg: #fffdf9;
+  --chart-grid: rgba(115, 102, 125, 0.13);
+  --chart-axis: #69625d;
+  --chart-tooltip-bg: #ffffff;
   --chart-tooltip-border: rgba(109, 74, 255, 0.22);
 }
 
@@ -124,8 +121,8 @@
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     overflow-x: clip;
     transition:
-      background-color 220ms ease,
-      color 220ms ease;
+      background-color 200ms ease,
+      color 200ms ease;
   }
 
   ::selection {
@@ -139,10 +136,10 @@
   select,
   textarea {
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease,
-      box-shadow 160ms ease;
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -160,23 +157,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Primary shared card surface used across Moonlight Galaxy & Sunrise Glow */
+/* Primary shared card surface used across Moonlight Galaxy & Sunrise Nature */
 .lunar-card,
 .spendify-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--card-shadow);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .lunar-card-interactive,
 .spendify-card-interactive {
   transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .lunar-card-interactive:hover,
@@ -224,66 +221,112 @@
   border-color: var(--border-strong);
 }
 
-/* Subtle atmospheric sky animations (only when motion is allowed) */
+/* Visible diagonal falling stars with glowing head and fading tail */
 .shooting-star {
   opacity: 0;
   will-change: transform, opacity;
+  position: absolute;
+  height: 2px;
+  border-radius: 9999px;
+}
+
+.shooting-star::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow:
+    0 0 8px 2px rgba(248, 250, 252, 0.95),
+    0 0 18px 4px rgba(167, 139, 250, 0.7);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .shooting-star-1 {
-    animation: shooting-streak 12s ease-in-out 1.5s infinite;
+    animation: shooting-streak-far 9s ease-in-out 0.6s infinite;
   }
   .shooting-star-2 {
-    animation: shooting-streak 15s ease-in-out 7.5s infinite;
+    animation: shooting-streak-mid 12.5s ease-in-out 3.8s infinite;
+  }
+  .shooting-star-3 {
+    animation: shooting-streak-far 15.5s ease-in-out 7.2s infinite;
+  }
+  .shooting-star-4 {
+    animation: shooting-streak-mid 18s ease-in-out 10.6s infinite;
+  }
+  .shooting-star-5 {
+    animation: shooting-streak-far 21s ease-in-out 14.2s infinite;
   }
   .star-twinkle {
-    animation: gentle-twinkle 6s ease-in-out infinite;
+    animation: gentle-twinkle 5.5s ease-in-out infinite;
   }
   .aurora-drift {
-    animation: aurora-sway 18s ease-in-out infinite alternate;
+    animation: aurora-sway 20s ease-in-out infinite alternate;
   }
   .sunrise-drift {
-    animation: sunrise-sway 20s ease-in-out infinite alternate;
+    animation: sunrise-sway 22s ease-in-out infinite alternate;
   }
 }
 
-@keyframes shooting-streak {
+@keyframes shooting-streak-far {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(-26deg) scaleX(0.4);
+    transform: translate3d(40px, -20px, 0) rotate(-28deg) scaleX(0.35);
   }
-  3% {
-    opacity: 0.85;
-    transform: translate3d(-60px, 28px, 0) rotate(-26deg) scaleX(1);
+  4% {
+    opacity: 0.95;
+    transform: translate3d(-45px, 24px, 0) rotate(-28deg) scaleX(1);
   }
-  12% {
+  15% {
     opacity: 0;
-    transform: translate3d(-260px, 125px, 0) rotate(-26deg) scaleX(0.6);
+    transform: translate3d(-320px, 170px, 0) rotate(-28deg) scaleX(0.55);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-260px, 125px, 0) rotate(-26deg) scaleX(0.6);
+    transform: translate3d(-320px, 170px, 0) rotate(-28deg) scaleX(0.55);
+  }
+}
+
+@keyframes shooting-streak-mid {
+  0% {
+    opacity: 0;
+    transform: translate3d(30px, -16px, 0) rotate(-24deg) scaleX(0.4);
+  }
+  5% {
+    opacity: 0.9;
+    transform: translate3d(-55px, 25px, 0) rotate(-24deg) scaleX(1);
+  }
+  16% {
+    opacity: 0;
+    transform: translate3d(-280px, 130px, 0) rotate(-24deg) scaleX(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-280px, 130px, 0) rotate(-24deg) scaleX(0.5);
   }
 }
 
 @keyframes gentle-twinkle {
   0%,
   100% {
-    opacity: 0.35;
+    opacity: 0.38;
   }
   50% {
-    opacity: 0.9;
+    opacity: 0.95;
   }
 }
 
 @keyframes aurora-sway {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.82;
+    opacity: 0.85;
   }
   100% {
-    transform: translate3d(-18px, 10px, 0) scale(1.04);
+    transform: translate3d(-20px, 10px, 0) scale(1.04);
     opacity: 1;
   }
 }
@@ -291,10 +334,10 @@
 @keyframes sunrise-sway {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.85;
+    opacity: 0.88;
   }
   100% {
-    transform: translate3d(14px, -8px, 0) scale(1.03);
+    transform: translate3d(16px, -8px, 0) scale(1.03);
     opacity: 1;
   }
 }

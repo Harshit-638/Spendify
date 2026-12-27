@@ -367,7 +367,7 @@ export function BudgetsPage() {
           {error instanceof Error ? error.message : "Failed to load budgets."}
         </div>
       ) : !budgets.length ? (
-        <div className="lunar-card rounded-3xl p-10 text-center">
+        <div className="lunar-card rounded-2xl p-10 text-center">
           <Wallet className="mx-auto h-8 w-8 text-[var(--accent-primary)]" />
           <h2 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
             No budgets set for {month}
@@ -559,7 +559,7 @@ export function BudgetsPage() {
             role="dialog"
             aria-modal="true"
             aria-label={editingBudget ? "Edit budget" : "Set monthly budget"}
-            className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl p-6 sm:max-w-md sm:rounded-3xl"
+            className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl p-6 sm:max-w-md sm:rounded-2xl"
             style={{ backgroundColor: "var(--surface-card-strong)" }}
             onClick={(e) => e.stopPropagation()}
           >

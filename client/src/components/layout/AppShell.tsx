@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   LogOut,
   Moon,
-  Search,
   Settings,
   Sun,
   Target,
@@ -21,13 +20,12 @@ import { spendifyApi } from "../../lib/api";
 import { signOut, useSession } from "../../lib/auth-client";
 import { useTheme } from "../../lib/theme-context";
 
-const SIDEBAR_NAV_ITEMS = [
+const DESKTOP_NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { to: "/budgets", label: "Budgets", icon: Wallet },
   { to: "/goals", label: "Savings Goals", icon: Target },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 const MOBILE_NAV_ITEMS = [
@@ -36,33 +34,6 @@ const MOBILE_NAV_ITEMS = [
   { to: "/budgets", label: "Budgets", icon: Wallet },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
-
-const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
-  "/dashboard": {
-    title: "Dashboard",
-    subtitle: "Your live balances, budgets, and savings progress",
-  },
-  "/transactions": {
-    title: "Transactions",
-    subtitle: "Track, filter, and manage every income and expense",
-  },
-  "/budgets": {
-    title: "Budgets",
-    subtitle: "Keep monthly spending limits on track",
-  },
-  "/goals": {
-    title: "Savings Goals",
-    subtitle: "Save steadily toward what matters this semester",
-  },
-  "/analytics": {
-    title: "Analytics",
-    subtitle: "Clear financial trends across categories and months",
-  },
-  "/settings": {
-    title: "Settings",
-    subtitle: "Profile, themes, currency preferences, and security",
-  },
-};
 
 export function AppShell() {
   const navigate = useNavigate();
@@ -158,14 +129,10 @@ export function AppShell() {
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-  const activeMeta = ROUTE_META[location.pathname] ?? {
-    title: "Dashboard",
-    subtitle: "Your live balances, budgets, and savings progress",
-  };
   const isDark = resolvedTheme === "dark";
 
   return (
-    <div className="min-h-dvh pb-24 md:flex md:pb-0">
+    <div className="min-h-dvh pb-24 md:pb-12">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
@@ -173,303 +140,271 @@ export function AppShell() {
         Skip to main content
       </a>
 
-      {/* Desktop & Tablet Left Sidebar */}
-      <aside
-        aria-label="Sidebar navigation"
-        className="hidden shrink-0 border-r backdrop-blur-xl md:sticky md:top-0 md:flex md:h-dvh md:w-56 md:flex-col lg:w-64"
+      {/* Unified Sticky Top Navigation Bar */}
+      <header
+        className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
-          backgroundColor: "var(--surface-sidebar)",
+          backgroundColor: "var(--surface-topbar)",
           borderColor: "var(--border-subtle)",
         }}
       >
-        <div className="flex h-16 items-center gap-2.5 px-5">
-          <NavLink
-            to="/dashboard"
-            className="flex items-center gap-2.5 rounded-xl"
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:gap-4 lg:px-8">
+          {/* Left: Brand + Primary Desktop Navigation */}
+          <div className="flex shrink-0 items-center gap-3 lg:gap-6">
+            <NavLink
+              to="/dashboard"
+              className="flex shrink-0 items-center gap-2.5 rounded-xl"
+            >
+              <BrandMark className="h-9 w-9 shrink-0" />
+              <div className="leading-tight">
+                <span className="block text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                  Spendify
+                </span>
+                <span className="hidden text-[11px] text-[var(--text-muted)] 2xl:block">
+                  Track Smart. Spend Better.
+                </span>
+              </div>
+            </NavLink>
+
+            <nav aria-label="Primary" className="hidden shrink-0 md:block">
+              <ul className="flex items-center gap-0.5 lg:gap-1">
+                {DESKTOP_NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.to} className="shrink-0">
+                      <NavLink
+                        to={item.to}
+                        className={({ isActive }) =>
+                          `relative flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition-colors lg:px-3 lg:text-sm ${
+                            isActive
+                              ? "text-[var(--text-primary)]"
+                              : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                          }`
+                        }
+                        style={({ isActive }) =>
+                          isActive
+                            ? {
+                                backgroundColor: "var(--accent-primary-soft)",
+                                boxShadow:
+                                  "inset 0 0 0 1px var(--border-strong)",
+                              }
+                            : undefined
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <Icon
+                              className="hidden h-4 w-4 shrink-0 xl:block"
+                              style={{
+                                color: isActive
+                                  ? "var(--accent-primary)"
+                                  : "var(--text-muted)",
+                              }}
+                              strokeWidth={1.85}
+                            />
+                            <span>
+                              {item.to === "/goals" ? (
+                                <>
+                                  <span className="hidden lg:inline">
+                                    Savings{" "}
+                                  </span>
+                                  Goals
+                                </>
+                              ) : (
+                                item.label
+                              )}
+                            </span>
+                            {isActive ? (
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-x-3 -bottom-px h-0.5 rounded-full"
+                                style={{
+                                  backgroundColor: "var(--accent-primary)",
+                                }}
+                              />
+                            ) : null}
+                          </>
+                        )}
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </div>
+
+          {/* Right Controls: Notifications, Theme Switcher, Profile Menu, Sign out */}
+          <div
+            ref={headerMenuRef}
+            className="relative flex shrink-0 items-center gap-1.5 sm:gap-2"
           >
-            <BrandMark className="h-9 w-9 shrink-0" />
-            <div className="leading-tight">
-              <span className="block text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                Spendify
-              </span>
-              <span className="block text-[11px] text-[var(--text-muted)]">
-                Track Smart. Spend Better.
-              </span>
-            </div>
-          </NavLink>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                setProfileOpen(false);
+                setNotifOpen((prev) => !prev);
+              }}
+              aria-expanded={notifOpen}
+              aria-label={`Notifications (${unreadCount} unread)`}
+              className="spendify-btn-secondary relative flex h-10 w-10 items-center justify-center rounded-xl"
+            >
+              <Bell className="h-4 w-4" strokeWidth={1.8} />
+              {unreadCount > 0 ? (
+                <span
+                  className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full px-1 py-0.5 font-mono-num text-[10px] font-semibold leading-none text-white"
+                  style={{
+                    backgroundColor: "var(--accent-primary)",
+                    boxShadow: "0 0 0 2px var(--bg-canvas)",
+                  }}
+                >
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              ) : null}
+            </button>
 
-        <nav aria-label="Primary" className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="space-y-1">
-            {SIDEBAR_NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                        isActive
-                          ? "text-[var(--text-primary)] ring-1"
-                          : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-                      }`
-                    }
-                    style={({ isActive }) =>
-                      isActive
-                        ? {
-                            backgroundColor: "var(--accent-primary-soft)",
-                            borderColor: "var(--border-strong)",
-                            boxShadow: "inset 0 0 0 1px var(--border-strong)",
-                          }
-                        : undefined
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <Icon
-                          className="h-4 w-4 shrink-0"
-                          style={{
-                            color: isActive
-                              ? "var(--accent-primary)"
-                              : "var(--text-muted)",
-                          }}
-                          strokeWidth={1.85}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div
-          className="border-t p-4"
-          style={{ borderColor: "var(--border-subtle)" }}
-        >
-          <div className="spendify-surface-subtle rounded-2xl px-3.5 py-3">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-[var(--text-primary)]">
-                {isDark ? "Moonlight Galaxy" : "Sunrise Glow"}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                isDark
+                  ? "Switch to Sunrise & Sunset Nature light theme"
+                  : "Switch to Moonlight Galaxy dark theme"
+              }
+              title={
+                isDark
+                  ? "Switch to Sunrise & Sunset Nature"
+                  : "Switch to Moonlight Galaxy"
+              }
+              className="spendify-btn-secondary flex h-10 items-center gap-2 rounded-xl px-2.5 text-xs font-medium"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-amber-300" strokeWidth={1.85} />
+              ) : (
+                <Moon
+                  className="h-4 w-4 text-[var(--accent-primary)]"
+                  strokeWidth={1.85}
+                />
+              )}
+              <span className="hidden 2xl:inline text-[var(--text-secondary)]">
+                {isDark ? "Moonlight" : "Sunrise"}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setNotifOpen(false);
+                setProfileOpen((prev) => !prev);
+              }}
+              aria-expanded={profileOpen}
+              aria-label="Profile menu"
+              className="spendify-btn-secondary flex h-10 items-center gap-2 rounded-xl px-2 sm:px-2.5"
+            >
               <span
-                className="rounded-md px-1.5 py-0.5 font-mono-num text-[11px] font-semibold"
+                className="flex h-6 w-6 items-center justify-center rounded-lg text-xs font-semibold"
                 style={{
                   backgroundColor: "var(--accent-primary-soft)",
                   color: "var(--accent-primary)",
                 }}
               >
-                {preferredCurrency}
+                {userInitials || "S"}
               </span>
-            </div>
-            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-              Student personal finance
-            </p>
+              <span className="hidden max-w-24 truncate text-xs font-medium text-[var(--text-primary)] xl:inline">
+                {userName}
+              </span>
+              <ChevronDown
+                className="hidden h-3.5 w-3.5 text-[var(--text-muted)] sm:block"
+                strokeWidth={1.8}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Sign out"
+              className="spendify-btn-secondary flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--negative)] sm:px-3"
+            >
+              <LogOut className="h-4 w-4" strokeWidth={1.8} />
+              <span className="hidden 2xl:inline">Sign out</span>
+            </button>
+
+            {notifOpen ? (
+              <NotificationsPopover
+                items={notificationsData?.items ?? []}
+                unreadCount={unreadCount}
+                isLoading={isNotificationsLoading}
+                isMarkingAll={markAllMutation.isPending}
+                onMarkRead={(id) => markReadMutation.mutate(id)}
+                onMarkAllRead={() => markAllMutation.mutate()}
+              />
+            ) : null}
+
+            {profileOpen ? (
+              <div
+                role="region"
+                aria-label="Profile menu"
+                className="lunar-card absolute right-0 top-13 z-40 w-60 rounded-2xl p-3"
+                style={{ backgroundColor: "var(--surface-card-strong)" }}
+              >
+                <div
+                  className="border-b pb-2.5"
+                  style={{ borderColor: "var(--border-subtle)" }}
+                >
+                  <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                    {userName}
+                  </p>
+                  {userEmail ? (
+                    <p className="truncate text-xs text-[var(--text-muted)]">
+                      {userEmail}
+                    </p>
+                  ) : null}
+                  <p className="mt-1 text-[11px] font-medium text-[var(--accent-primary)]">
+                    Currency: {preferredCurrency}
+                  </p>
+                </div>
+
+                <div className="mt-2 space-y-1">
+                  <NavLink
+                    to="/goals"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                  >
+                    <Target className="h-3.5 w-3.5" />
+                    <span>Savings Goals</span>
+                  </NavLink>
+                  <NavLink
+                    to="/analytics"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5" />
+                    <span>Analytics</span>
+                  </NavLink>
+                  <NavLink
+                    to="/settings"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                  >
+                    <Settings className="h-3.5 w-3.5" />
+                    <span>Settings &amp; Themes</span>
+                  </NavLink>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
-      </aside>
+      </header>
 
-      {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Navigation Bar */}
-        <header
-          className="sticky top-0 z-30 border-b backdrop-blur-md"
-          style={{
-            backgroundColor: "var(--surface-topbar)",
-            borderColor: "var(--border-subtle)",
-          }}
-        >
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-3">
-              <NavLink
-                to="/dashboard"
-                aria-label="Spendify home"
-                className="flex shrink-0 items-center gap-2 rounded-xl md:hidden"
-              >
-                <BrandMark className="h-8 w-8" />
-              </NavLink>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[var(--text-primary)] sm:text-base">
-                  {activeMeta.title}
-                </p>
-                <p className="hidden truncate text-xs text-[var(--text-muted)] sm:block">
-                  {activeMeta.subtitle}
-                </p>
-              </div>
-            </div>
+      {/* Main Content */}
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-7xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
+      >
+        <Outlet />
+      </main>
 
-            <div
-              ref={headerMenuRef}
-              className="relative flex shrink-0 items-center gap-2"
-            >
-              <NavLink
-                to="/transactions"
-                aria-label="Search transactions"
-                title="Search transactions"
-                className="spendify-btn-secondary hidden h-10 w-10 items-center justify-center rounded-xl sm:flex"
-              >
-                <Search className="h-4 w-4" strokeWidth={1.75} />
-              </NavLink>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={
-                  isDark
-                    ? "Switch to Sunrise Glow light theme"
-                    : "Switch to Moonlight Galaxy dark theme"
-                }
-                title={isDark ? "Sunrise Glow" : "Moonlight Galaxy"}
-                className="spendify-btn-secondary flex h-10 w-10 items-center justify-center rounded-xl"
-              >
-                {isDark ? (
-                  <Sun className="h-4 w-4 text-amber-300" strokeWidth={1.8} />
-                ) : (
-                  <Moon
-                    className="h-4 w-4 text-[var(--accent-primary)]"
-                    strokeWidth={1.8}
-                  />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setProfileOpen(false);
-                  setNotifOpen((prev) => !prev);
-                }}
-                aria-expanded={notifOpen}
-                aria-label={`Notifications (${unreadCount} unread)`}
-                className="spendify-btn-secondary relative flex h-10 w-10 items-center justify-center rounded-xl"
-              >
-                <Bell className="h-4 w-4" strokeWidth={1.75} />
-                {unreadCount > 0 ? (
-                  <span
-                    className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full px-1 py-0.5 font-mono-num text-[10px] font-semibold leading-none text-white"
-                    style={{
-                      backgroundColor: "var(--accent-primary)",
-                      boxShadow: "0 0 0 2px var(--bg-canvas)",
-                    }}
-                  >
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                ) : null}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setNotifOpen(false);
-                  setProfileOpen((prev) => !prev);
-                }}
-                aria-expanded={profileOpen}
-                aria-label="Account menu"
-                className="spendify-btn-secondary flex h-10 items-center gap-2 rounded-xl px-2 sm:px-2.5"
-              >
-                <span
-                  className="flex h-6 w-6 items-center justify-center rounded-lg text-xs font-semibold"
-                  style={{
-                    backgroundColor: "var(--accent-primary-soft)",
-                    color: "var(--accent-primary)",
-                  }}
-                >
-                  {userInitials || "S"}
-                </span>
-                <span className="hidden max-w-28 truncate text-xs font-medium text-[var(--text-primary)] sm:inline">
-                  {userName}
-                </span>
-                <ChevronDown
-                  className="hidden h-3.5 w-3.5 text-[var(--text-muted)] sm:block"
-                  strokeWidth={1.75}
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                aria-label="Sign out"
-                className="spendify-btn-secondary flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--negative)] sm:px-3"
-              >
-                <LogOut className="h-4 w-4" strokeWidth={1.75} />
-                <span className="hidden lg:inline">Sign out</span>
-              </button>
-
-              {notifOpen ? (
-                <NotificationsPopover
-                  items={notificationsData?.items ?? []}
-                  unreadCount={unreadCount}
-                  isLoading={isNotificationsLoading}
-                  isMarkingAll={markAllMutation.isPending}
-                  onMarkRead={(id) => markReadMutation.mutate(id)}
-                  onMarkAllRead={() => markAllMutation.mutate()}
-                />
-              ) : null}
-
-              {profileOpen ? (
-                <div
-                  role="region"
-                  aria-label="Account quick links"
-                  className="lunar-card absolute right-0 top-13 z-40 w-60 rounded-2xl p-3"
-                  style={{ backgroundColor: "var(--surface-card-strong)" }}
-                >
-                  <div
-                    className="border-b pb-2.5"
-                    style={{ borderColor: "var(--border-subtle)" }}
-                  >
-                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                      {userName}
-                    </p>
-                    {userEmail ? (
-                      <p className="truncate text-xs text-[var(--text-muted)]">
-                        {userEmail}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="mt-2 space-y-1">
-                    <NavLink
-                      to="/goals"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-                    >
-                      <Target className="h-3.5 w-3.5" />
-                      <span>Savings Goals</span>
-                    </NavLink>
-                    <NavLink
-                      to="/analytics"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-                    >
-                      <BarChart3 className="h-3.5 w-3.5" />
-                      <span>Analytics</span>
-                    </NavLink>
-                    <NavLink
-                      to="/settings"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-                    >
-                      <Settings className="h-3.5 w-3.5" />
-                      <span>Preferences ({preferredCurrency})</span>
-                    </NavLink>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </header>
-
-        {/* Main Content */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
-        >
-          <Outlet />
-        </main>
-      </div>
-
-      {/* Mobile Fixed 4-Tab Bottom Navigation */}
+      {/* Mobile Fixed 4-Item Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-lg md:hidden"
