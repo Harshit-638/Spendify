@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   CheckCircle2,
+  Copy,
   Pencil,
   Plus,
   Trash2,
@@ -20,6 +21,7 @@ import {
   type CurrencyCode,
 } from "@spendify/shared";
 import { spendifyApi } from "../lib/api";
+import { getPreviousMonthYYYYMM } from "../lib/format";
 
 export function BudgetsPage() {
   const queryClient = useQueryClient();
@@ -41,6 +43,10 @@ export function BudgetsPage() {
   const [limitText, setLimitText] = useState("");
   const [alertThresholdPct, setAlertThresholdPct] = useState("80");
   const [formError, setFormError] = useState<string | null>(null);
+  const [copyBanner, setCopyBanner] = useState<{
+    kind: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const { data: me } = useQuery({
     queryKey: ["user-profile"],
@@ -184,6 +190,52 @@ export function BudgetsPage() {
     },
   });
 
+  const previousMonth = getPreviousMonthYYYYMM(month);
+  const copyMutation = useMutation({
+    mutationFn: () =>
+      spendifyApi.copyBudgets({
+        sourceMonth: previousMonth,
+        targetMonth: month,
+      }),
+    onSuccess: async (result) => {
+      setCopyBanner({
+        kind: "success",
+        text:
+          result.copiedCount > 0
+            ? `Copied ${result.copiedCount} budget${result.copiedCount > 1 ? "s" : ""} from ${previousMonth}.`
+            : `All budgets from ${previousMonth} already exist in ${month}.`,
+      });
+      queryClient.setQueryData(["budgets", month], {
+        month,
+        items: result.items,
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
+        queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+      ]);
+    },
+    onError: (err) => {
+      setCopyBanner({
+        kind: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : `Could not copy budgets from ${previousMonth}.`,
+      });
+    },
+  });
+
+  const previewLimitMinor = parseMajorToMinor(limitText, currencyCode);
+  const previewThresholdNum = Number(alertThresholdPct);
+  const thresholdPreviewAmount =
+    previewLimitMinor !== null &&
+    previewLimitMinor > 0 &&
+    Number.isFinite(previewThresholdNum) &&
+    previewThresholdNum >= 10 &&
+    previewThresholdNum <= 100
+      ? Math.round((previewLimitMinor * previewThresholdNum) / 100)
+      : null;
+
   const warningCount = budgets.filter((b) => b.status === "warning").length;
   const exceededCount = budgets.filter((b) => b.status === "exceeded").length;
 
@@ -210,10 +262,28 @@ export function BudgetsPage() {
               id={monthPickerId}
               type="month"
               value={month}
-              onChange={(e) => setMonth(e.target.value || currentMonth)}
+              onChange={(e) => {
+                setMonth(e.target.value || currentMonth);
+                setConfirmDeleteId(null);
+                setCopyBanner(null);
+              }}
               className="min-h-11 rounded-xl border border-slate-700/80 bg-slate-950/75 px-3 text-sm text-white focus:border-violet-400 focus:outline-none"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={() => copyMutation.mutate()}
+            disabled={copyMutation.isPending}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:text-white disabled:opacity-60"
+          >
+            <Copy className="h-3.5 w-3.5 text-violet-300" />
+            <span>
+              {copyMutation.isPending
+                ? "Copying…"
+                : `Copy ${previousMonth}`}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -225,6 +295,20 @@ export function BudgetsPage() {
           </button>
         </div>
       </div>
+
+      {copyBanner ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`rounded-2xl border px-4 py-3 text-xs ${
+            copyBanner.kind === "success"
+              ? "border-emerald-500/35 bg-emerald-950/35 text-emerald-200"
+              : "border-rose-500/35 bg-rose-950/40 text-rose-200"
+          }`}
+        >
+          {copyBanner.text}
+        </div>
+      ) : null}
 
       {/* Warning Banner */}
       {warningCount > 0 || exceededCount > 0 ? (
@@ -574,7 +658,10 @@ export function BudgetsPage() {
                 />
                 <p className="mt-1 text-xs text-slate-400">
                   Shows a warning and logs an alert once spending hits this
-                  percentage.
+                  percentage
+                  {thresholdPreviewAmount !== null
+                    ? ` (${formatMoneyMinor(thresholdPreviewAmount, currencyCode)}).`
+                    : "."}
                 </p>
               </div>
 
