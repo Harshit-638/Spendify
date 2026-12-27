@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Save } from "lucide-react";
+import { CheckCircle2, RotateCcw, Save, UserCheck } from "lucide-react";
 import {
   CURRENCY_LIST,
   CURRENCY_META,
@@ -119,6 +119,26 @@ export function SettingsPage() {
     });
   }
 
+  const resetToSaved = () => {
+    if (!profile) return;
+    setCurrencyCode(profile.currencyCode);
+    setUniversityName(profile.universityName ?? "");
+    setMonthlyLimitMajor(
+      formatMinorToInputString(
+        profile.monthlyBudgetLimitMinor,
+        profile.currencyCode,
+      ),
+    );
+    setDailyLimitMajor(
+      formatMinorToInputString(profile.dailyLimitMinor, profile.currencyCode),
+    );
+    setNotifyBudgetAlerts(profile.notifyBudgetAlerts);
+    setNotifyDebtReminders(profile.notifyDebtReminders);
+    setNotifyGoalMilestones(profile.notifyGoalMilestones);
+    setSavedNotice(null);
+    setFormError(null);
+  };
+
   if (isPending) {
     return (
       <div className="lunar-card h-72 animate-pulse rounded-2xl p-6" />
@@ -136,6 +156,26 @@ export function SettingsPage() {
           guardrails. Existing records keep their original currency.
         </p>
       </div>
+
+      {profile ? (
+        <section
+          aria-label="Account summary"
+          className="lunar-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-white">
+              {profile.name}
+            </p>
+            <p className="truncate text-xs text-slate-400">{profile.email}</p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs text-slate-200">
+            <UserCheck className="h-3.5 w-3.5 text-emerald-400" />
+            <span>
+              {profile.emailVerified ? "Verified account" : "Active session"}
+            </span>
+          </span>
+        </section>
+      ) : null}
 
       <form
         onSubmit={handleSubmit}
@@ -285,14 +325,26 @@ export function SettingsPage() {
           </label>
         </fieldset>
 
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-500 disabled:opacity-60"
-        >
-          <Save className="h-4 w-4" />
-          <span>{mutation.isPending ? "Saving…" : "Save preferences"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-500 disabled:opacity-60"
+          >
+            <Save className="h-4 w-4" />
+            <span>{mutation.isPending ? "Saving…" : "Save preferences"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={resetToSaved}
+            disabled={mutation.isPending}
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 text-sm font-medium text-slate-200 hover:border-slate-600 hover:text-white disabled:opacity-60"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Reset changes</span>
+          </button>
+        </div>
       </form>
     </div>
   );
