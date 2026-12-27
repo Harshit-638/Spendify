@@ -5,7 +5,7 @@ import {
   type CreateCategoryInput,
 } from "@spendify/shared";
 import { db } from "../../config/db.js";
-import { categories } from "../../db/schema/index.js";
+import { budgets, categories } from "../../db/schema/index.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { validateBody, validateUuidParam } from "../../middleware/validate.js";
 
@@ -112,12 +112,34 @@ categoriesRouter.delete(
   validateUuidParam("id", "category"),
   async (req, res, next) => {
     try {
+      const categoryId = req.params.id!;
+      const userId = req.authUser!.id;
+
+      const [linkedBudget] = await db
+        .select({ id: budgets.id })
+        .from(budgets)
+        .where(
+          and(eq(budgets.userId, userId), eq(budgets.categoryId, categoryId)),
+        )
+        .limit(1);
+
+      if (linkedBudget) {
+        res.status(409).json({
+          error: {
+            code: "CONFLICT",
+            message:
+              "Cannot delete a category with active budgets. Delete its budgets first.",
+          },
+        });
+        return;
+      }
+
       const [deleted] = await db
         .delete(categories)
         .where(
           and(
-            eq(categories.id, req.params.id!),
-            eq(categories.userId, req.authUser!.id),
+            eq(categories.id, categoryId),
+            eq(categories.userId, userId),
             eq(categories.isDefault, false),
           ),
         )

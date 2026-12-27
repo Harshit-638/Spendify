@@ -107,6 +107,28 @@ describe("Day 1: Categories & Transactions Integration", () => {
       });
     expect(forbiddenAttach.status).toBe(400);
 
+    // Protect category deletion when linked to a monthly budget
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const budgetRes = await request(app)
+      .post("/api/budgets")
+      .set("Cookie", cookieA)
+      .send({
+        categoryId: customCatId,
+        month: currentMonth,
+        currencyCode: "INR",
+        limitMinor: 30000,
+      });
+    expect(budgetRes.status).toBe(201);
+
+    const blockedDel = await request(app)
+      .delete(`/api/categories/${customCatId}`)
+      .set("Cookie", cookieA);
+    expect(blockedDel.status).toBe(409);
+
+    await request(app)
+      .delete(`/api/budgets/${budgetRes.body.id}`)
+      .set("Cookie", cookieA);
+
     const delRes = await request(app)
       .delete(`/api/categories/${customCatId}`)
       .set("Cookie", cookieA);
