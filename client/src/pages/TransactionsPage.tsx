@@ -156,10 +156,10 @@ export function TransactionsPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Transactions
           </h1>
-          <p className="mt-0.5 text-sm text-slate-400">
+          <p className="mt-0.5 text-sm text-[var(--text-muted)]">
             Track campus income, expenses, and categories across currencies.
           </p>
         </div>
@@ -173,9 +173,9 @@ export function TransactionsPage() {
               const dateTag = new Date().toISOString().slice(0, 10);
               downloadCsvFile(`spendify-transactions-${dateTag}.csv`, csv);
             }}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:text-white disabled:opacity-40"
+            className="spendify-btn-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-xs font-medium disabled:opacity-40"
           >
-            <Download className="h-3.5 w-3.5 text-slate-300" />
+            <Download className="h-3.5 w-3.5" />
             <span>Export CSV</span>
           </button>
 
@@ -183,16 +183,21 @@ export function TransactionsPage() {
             type="button"
             onClick={() => setCategoriesOpen((prev) => !prev)}
             aria-expanded={categoriesOpen}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:text-white"
+            className="spendify-btn-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-xs font-medium"
           >
-            <Tag className="h-3.5 w-3.5 text-violet-300" />
+            <Tag className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             <span>Categories</span>
           </button>
 
           <button
             type="button"
             onClick={() => openNewModal("income")}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-600/20 px-3.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-600/30"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-colors"
+            style={{
+              borderColor: "var(--positive)",
+              backgroundColor: "var(--positive-soft)",
+              color: "var(--positive)",
+            }}
           >
             <Plus className="h-4 w-4" />
             <span>Add Income</span>
@@ -201,7 +206,7 @@ export function TransactionsPage() {
           <button
             type="button"
             onClick={() => openNewModal("expense")}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-violet-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-violet-500"
+            className="spendify-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
           >
             <Plus className="h-4 w-4" />
             <span>Add Expense</span>
@@ -226,7 +231,7 @@ export function TransactionsPage() {
             <div className="relative">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               />
               <input
                 id={searchId}
@@ -237,7 +242,7 @@ export function TransactionsPage() {
                   setPage(1);
                 }}
                 placeholder="Search title or note…"
-                className="min-h-11 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                className="spendify-input min-h-11 w-full rounded-xl pl-9 pr-3 text-sm focus:outline-none"
               />
             </div>
           </div>
@@ -253,7 +258,7 @@ export function TransactionsPage() {
                 setTypeFilter(e.target.value as "" | TransactionType);
                 setPage(1);
               }}
-              className="min-h-11 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-sm text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-11 w-full rounded-xl px-3 text-sm focus:outline-none"
             >
               <option value="">All types</option>
               <option value="expense">Expenses</option>
@@ -272,7 +277,7 @@ export function TransactionsPage() {
                 setCategoryFilter(e.target.value);
                 setPage(1);
               }}
-              className="min-h-11 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-sm text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-11 w-full rounded-xl px-3 text-sm focus:outline-none"
             >
               <option value="">All categories</option>
               {categories.map((cat) => (
@@ -294,7 +299,7 @@ export function TransactionsPage() {
                 setCurrencyFilter(e.target.value as "" | CurrencyCode);
                 setPage(1);
               }}
-              className="min-h-11 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-sm text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-11 w-full rounded-xl px-3 text-sm focus:outline-none"
             >
               <option value="">All currencies</option>
               {CURRENCY_LIST.map((cur) => (
@@ -309,7 +314,7 @@ export function TransactionsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 text-xs font-medium text-slate-200 hover:text-white"
+              className="spendify-btn-secondary inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>
@@ -325,7 +330,7 @@ export function TransactionsPage() {
           <div>
             <label
               htmlFor={fromDateId}
-              className="mb-1 block text-[11px] text-slate-400"
+              className="mb-1 block text-[11px] text-[var(--text-muted)]"
             >
               From date
             </label>
@@ -337,13 +342,13 @@ export function TransactionsPage() {
                 setFromDate(e.target.value);
                 setPage(1);
               }}
-              className="min-h-10 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-xs text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-10 w-full rounded-xl px-3 text-xs focus:outline-none"
             />
           </div>
           <div>
             <label
               htmlFor={toDateId}
-              className="mb-1 block text-[11px] text-slate-400"
+              className="mb-1 block text-[11px] text-[var(--text-muted)]"
             >
               To date
             </label>
@@ -355,7 +360,7 @@ export function TransactionsPage() {
                 setToDate(e.target.value);
                 setPage(1);
               }}
-              className="min-h-10 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-xs text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-10 w-full rounded-xl px-3 text-xs focus:outline-none"
             />
           </div>
         </div>
@@ -364,7 +369,12 @@ export function TransactionsPage() {
           <p
             role="status"
             aria-live="polite"
-            className="mt-3 rounded-xl border border-rose-500/35 bg-rose-950/40 px-3 py-2 text-xs text-rose-200"
+            className="mt-3 rounded-xl border px-3 py-2 text-xs"
+            style={{
+              borderColor: "var(--negative)",
+              backgroundColor: "var(--negative-soft)",
+              color: "var(--negative)",
+            }}
           >
             From date must be on or before To date.
           </p>
@@ -385,17 +395,20 @@ export function TransactionsPage() {
                 key={code}
                 className="lunar-card flex flex-wrap items-center gap-3 rounded-xl px-3.5 py-2 text-xs"
               >
-                <span className="font-semibold text-violet-200">{code}</span>
-                <span className="font-mono-num text-emerald-300">
+                <span className="font-semibold text-[var(--accent-primary)]">
+                  {code}
+                </span>
+                <span className="font-mono-num text-[var(--positive)]">
                   +{formatMoneyMinor(totals.incomeMinor, cur)}
                 </span>
-                <span className="font-mono-num text-slate-300">
+                <span className="font-mono-num text-[var(--text-secondary)]">
                   -{formatMoneyMinor(totals.expenseMinor, cur)}
                 </span>
                 <span
-                  className={`font-mono-num font-semibold ${
-                    net >= 0 ? "text-white" : "text-rose-300"
-                  }`}
+                  className="font-mono-num font-semibold"
+                  style={{
+                    color: net >= 0 ? "var(--text-primary)" : "var(--negative)",
+                  }}
                 >
                   Net {formatMoneyMinor(net, cur)}
                 </span>
@@ -412,31 +425,35 @@ export function TransactionsPage() {
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-14 animate-pulse rounded-xl bg-slate-800/50"
+                className="h-14 animate-pulse rounded-xl bg-[var(--surface-elevated)]"
               />
             ))}
           </div>
         ) : isError ? (
-          <div className="p-8 text-center text-sm text-rose-200">
+          <div className="p-8 text-center text-sm text-[var(--negative)]">
             {error instanceof Error
               ? error.message
               : "Failed to load transactions."}
           </div>
         ) : !transactions.length ? (
           <div className="p-10 text-center">
-            <p className="text-base font-medium text-white">
+            <p className="text-base font-medium text-[var(--text-primary)]">
               No transactions match your view
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Add your first expense or income entry, or clear active filters.
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-800/80">
+          <ul
+            className="divide-y"
+            style={{ borderColor: "var(--border-subtle)" }}
+          >
             {transactions.map((tx) => (
               <li
                 key={tx.id}
                 className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                style={{ borderColor: "var(--border-subtle)" }}
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -446,15 +463,21 @@ export function TransactionsPage() {
                         backgroundColor: tx.categoryColor || "#8B5CF6",
                       }}
                     />
-                    <p className="truncate text-sm font-medium text-white">
+                    <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                       {tx.title}
                     </p>
-                    <span className="rounded-md border border-slate-700/80 bg-slate-900/80 px-2 py-0.5 text-[11px] text-slate-300">
+                    <span
+                      className="rounded-md border px-2 py-0.5 text-[11px] text-[var(--text-secondary)]"
+                      style={{
+                        borderColor: "var(--border-subtle)",
+                        backgroundColor: "var(--surface-elevated)",
+                      }}
+                    >
                       {tx.categoryName || "Uncategorized"}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[var(--text-muted)]">
                     {formatDisplayDate(tx.occurredOn)} •{" "}
                     {tx.paymentMethod.replace("_", " ")} • {tx.currencyCode}
                     {tx.note ? ` — ${tx.note}` : ""}
@@ -463,11 +486,13 @@ export function TransactionsPage() {
 
                 <div className="flex items-center justify-between gap-3 sm:justify-end">
                   <span
-                    className={`font-mono-num text-base font-semibold ${
-                      tx.type === "income"
-                        ? "text-emerald-300"
-                        : "text-slate-100"
-                    }`}
+                    className="font-mono-num text-base font-semibold"
+                    style={{
+                      color:
+                        tx.type === "income"
+                          ? "var(--positive)"
+                          : "var(--text-primary)",
+                    }}
                   >
                     {tx.type === "income" ? "+" : "-"}
                     {formatMoneyMinor(tx.amountMinor, tx.currencyCode)}
@@ -478,7 +503,7 @@ export function TransactionsPage() {
                       type="button"
                       onClick={() => openEditModal(tx)}
                       aria-label={`Edit ${tx.title}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"
+                      className="spendify-btn-secondary flex h-10 w-10 items-center justify-center rounded-xl"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
@@ -489,14 +514,15 @@ export function TransactionsPage() {
                           type="button"
                           onClick={() => deleteTxMutation.mutate(tx.id)}
                           disabled={deleteTxMutation.isPending}
-                          className="min-h-10 rounded-xl bg-rose-600 px-3 text-xs font-semibold text-white hover:bg-rose-500"
+                          className="min-h-10 rounded-xl px-3 text-xs font-semibold text-white"
+                          style={{ backgroundColor: "var(--negative)" }}
                         >
                           Confirm
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-10 rounded-xl border border-slate-700 px-2.5 text-xs text-slate-300 hover:text-white"
+                          className="spendify-btn-secondary min-h-10 rounded-xl px-2.5 text-xs"
                         >
                           Cancel
                         </button>
@@ -506,7 +532,7 @@ export function TransactionsPage() {
                         type="button"
                         onClick={() => setConfirmDeleteId(tx.id)}
                         aria-label={`Delete ${tx.title}`}
-                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-rose-500/40 hover:text-rose-300"
+                        className="spendify-btn-secondary flex h-10 w-10 items-center justify-center rounded-xl hover:text-[var(--negative)]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -520,7 +546,10 @@ export function TransactionsPage() {
 
         {/* Pagination */}
         {txData && txData.total > 0 ? (
-          <div className="flex items-center justify-between border-t border-slate-800/80 px-4 py-3 text-xs text-slate-400 sm:px-6">
+          <div
+            className="flex items-center justify-between border-t px-4 py-3 text-xs text-[var(--text-muted)] sm:px-6"
+            style={{ borderColor: "var(--border-subtle)" }}
+          >
             <span>
               Showing {rangeStart}–{rangeEnd} of {txData.total} • Page{" "}
               {txData.page} of {txData.totalPages}
@@ -530,7 +559,7 @@ export function TransactionsPage() {
                 type="button"
                 disabled={txData.page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-800 px-2.5 text-slate-200 disabled:opacity-40"
+                className="spendify-btn-secondary inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
@@ -539,7 +568,7 @@ export function TransactionsPage() {
                 type="button"
                 disabled={txData.page >= txData.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-800 px-2.5 text-slate-200 disabled:opacity-40"
+                className="spendify-btn-secondary inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 disabled:opacity-40"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />

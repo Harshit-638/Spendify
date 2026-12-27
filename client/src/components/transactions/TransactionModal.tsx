@@ -179,39 +179,46 @@ export function TransactionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={editingTransaction ? "Edit transaction" : "Add transaction"}
-        className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl p-6 shadow-2xl sm:max-w-lg sm:rounded-3xl"
+        className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl p-6 sm:max-w-lg sm:rounded-3xl"
+        style={{ backgroundColor: "var(--surface-card-strong)" }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">
             {editingTransaction ? "Edit Transaction" : "Add Transaction"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Expense / Income switcher */}
-        <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-1">
+        <div
+          className="mb-4 grid grid-cols-2 gap-1 rounded-xl border p-1"
+          style={{
+            borderColor: "var(--border-subtle)",
+            backgroundColor: "var(--surface-elevated)",
+          }}
+        >
           <button
             type="button"
             onClick={() => setType("expense")}
             className={`min-h-10 rounded-lg text-sm font-medium transition-colors ${
               type === "expense"
-                ? "bg-violet-600 text-white"
-                : "text-slate-300 hover:text-white"
+                ? "spendify-btn-primary"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             Expense
@@ -219,11 +226,12 @@ export function TransactionModal({
           <button
             type="button"
             onClick={() => setType("income")}
-            className={`min-h-10 rounded-lg text-sm font-medium transition-colors ${
+            className="min-h-10 rounded-lg text-sm font-medium transition-colors"
+            style={
               type === "income"
-                ? "bg-emerald-600 text-white"
-                : "text-slate-300 hover:text-white"
-            }`}
+                ? { backgroundColor: "var(--positive)", color: "#ffffff" }
+                : { color: "var(--text-secondary)" }
+            }
           >
             Income
           </button>
@@ -233,7 +241,12 @@ export function TransactionModal({
           <div
             role="status"
             aria-live="polite"
-            className="mb-4 rounded-xl border border-rose-500/40 bg-rose-950/40 px-3.5 py-2.5 text-sm text-rose-200"
+            className="mb-4 rounded-xl border px-3.5 py-2.5 text-sm"
+            style={{
+              borderColor: "var(--negative)",
+              backgroundColor: "var(--negative-soft)",
+              color: "var(--negative)",
+            }}
           >
             {formError}
           </div>
@@ -250,7 +263,7 @@ export function TransactionModal({
           <div>
             <label
               htmlFor={titleId}
-              className="mb-1.5 block text-sm font-medium text-slate-200"
+              className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
             >
               Title
             </label>
@@ -266,7 +279,7 @@ export function TransactionModal({
                   ? "Monthly allowance, internship stipend…"
                   : "Hostel mess bill, textbook, metro pass…"
               }
-              className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
             />
           </div>
 
@@ -274,7 +287,7 @@ export function TransactionModal({
             <div>
               <label
                 htmlFor={amountId}
-                className="mb-1.5 block text-sm font-medium text-slate-200"
+                className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
               >
                 Amount ({currencyMeta.symbol})
               </label>
@@ -288,10 +301,10 @@ export function TransactionModal({
                 value={amountText}
                 onChange={(e) => setAmountText(e.target.value)}
                 placeholder={currencyMeta.decimals === 0 ? "500" : "250.00"}
-                className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                className="spendify-input min-h-12 w-full rounded-xl px-3.5 font-mono-num text-base focus:outline-none"
               />
               {parsedAmountPreview !== null && parsedAmountPreview > 0 ? (
-                <p className="mt-1 font-mono-num text-[11px] text-emerald-300">
+                <p className="mt-1 font-mono-num text-[11px] text-[var(--positive)]">
                   Formatted:{" "}
                   {formatMoneyMinor(parsedAmountPreview, currencyCode)}
                 </p>
@@ -301,7 +314,7 @@ export function TransactionModal({
             <div>
               <label
                 htmlFor={currencyId}
-                className="mb-1.5 block text-sm font-medium text-slate-200"
+                className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
               >
                 Currency
               </label>
@@ -311,7 +324,7 @@ export function TransactionModal({
                 onChange={(e) =>
                   setCurrencyCode(e.target.value as CurrencyCode)
                 }
-                className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+                className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
               >
                 {CURRENCY_LIST.map((item) => (
                   <option key={item.code} value={item.code}>
@@ -326,7 +339,7 @@ export function TransactionModal({
             <div>
               <label
                 htmlFor={categoryIdField}
-                className="mb-1.5 block text-sm font-medium text-slate-200"
+                className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
               >
                 Category
               </label>
@@ -334,7 +347,7 @@ export function TransactionModal({
                 id={categoryIdField}
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+                className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
               >
                 <option value="">Uncategorized</option>
                 {filteredCategories.map((cat) => (
@@ -348,7 +361,7 @@ export function TransactionModal({
             <div>
               <label
                 htmlFor={paymentId}
-                className="mb-1.5 block text-sm font-medium text-slate-200"
+                className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
               >
                 Payment Method
               </label>
@@ -358,7 +371,7 @@ export function TransactionModal({
                 onChange={(e) =>
                   setPaymentMethod(e.target.value as PaymentMethod)
                 }
-                className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+                className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
               >
                 {PAYMENT_METHODS.map((pm) => (
                   <option key={pm.value} value={pm.value}>
@@ -373,7 +386,7 @@ export function TransactionModal({
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <label
                 htmlFor={dateId}
-                className="block text-sm font-medium text-slate-200"
+                className="block text-sm font-medium text-[var(--text-secondary)]"
               >
                 Date
               </label>
@@ -381,22 +394,36 @@ export function TransactionModal({
                 <button
                   type="button"
                   onClick={() => setOccurredOn(todayIso)}
-                  className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                  className="rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors"
+                  style={
                     occurredOn === todayIso
-                      ? "bg-violet-500/25 text-violet-200"
-                      : "bg-slate-800/80 text-slate-300 hover:text-white"
-                  }`}
+                      ? {
+                          backgroundColor: "var(--accent-primary-soft)",
+                          color: "var(--accent-primary)",
+                        }
+                      : {
+                          backgroundColor: "var(--surface-elevated)",
+                          color: "var(--text-secondary)",
+                        }
+                  }
                 >
                   Today
                 </button>
                 <button
                   type="button"
                   onClick={() => setOccurredOn(yesterdayIso)}
-                  className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                  className="rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors"
+                  style={
                     occurredOn === yesterdayIso
-                      ? "bg-violet-500/25 text-violet-200"
-                      : "bg-slate-800/80 text-slate-300 hover:text-white"
-                  }`}
+                      ? {
+                          backgroundColor: "var(--accent-primary-soft)",
+                          color: "var(--accent-primary)",
+                        }
+                      : {
+                          backgroundColor: "var(--surface-elevated)",
+                          color: "var(--text-secondary)",
+                        }
+                  }
                 >
                   Yesterday
                 </button>
@@ -408,7 +435,7 @@ export function TransactionModal({
               required
               value={occurredOn}
               onChange={(e) => setOccurredOn(e.target.value)}
-              className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
             />
           </div>
 
@@ -416,11 +443,11 @@ export function TransactionModal({
             <div className="mb-1.5 flex items-center justify-between">
               <label
                 htmlFor={noteId}
-                className="block text-sm font-medium text-slate-200"
+                className="block text-sm font-medium text-[var(--text-secondary)]"
               >
                 Note (optional)
               </label>
-              <span className="font-mono-num text-[11px] text-slate-400">
+              <span className="font-mono-num text-[11px] text-[var(--text-muted)]">
                 {note.length}/500
               </span>
             </div>
@@ -431,7 +458,7 @@ export function TransactionModal({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Semester notes, split info, receipt reference…"
-              className="w-full rounded-xl border border-slate-700/70 bg-slate-950/75 p-3 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+              className="spendify-input w-full rounded-xl p-3 text-base focus:outline-none"
             />
           </div>
 
@@ -439,14 +466,14 @@ export function TransactionModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 rounded-xl border border-slate-700 px-4 text-sm font-medium text-slate-300 hover:text-white"
+              className="spendify-btn-secondary min-h-11 rounded-xl px-4 text-sm font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saveMutation.isPending}
-              className="min-h-11 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-500 disabled:opacity-60"
+              className="spendify-btn-primary min-h-11 rounded-xl px-5 text-sm font-semibold disabled:opacity-60"
             >
               {saveMutation.isPending
                 ? "Saving…"

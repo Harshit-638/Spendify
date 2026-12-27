@@ -244,10 +244,10 @@ export function BudgetsPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Monthly Budgets
           </h1>
-          <p className="mt-0.5 text-sm text-slate-400">
+          <p className="mt-0.5 text-sm text-[var(--text-muted)]">
             Track spending limits, remaining balances, and early threshold
             warnings.
           </p>
@@ -267,7 +267,7 @@ export function BudgetsPage() {
                 setConfirmDeleteId(null);
                 setCopyBanner(null);
               }}
-              className="min-h-11 rounded-xl border border-slate-700/80 bg-slate-950/75 px-3 text-sm text-white focus:border-violet-400 focus:outline-none"
+              className="spendify-input min-h-11 rounded-xl px-3 text-sm focus:outline-none"
             />
           </div>
 
@@ -275,9 +275,9 @@ export function BudgetsPage() {
             type="button"
             onClick={() => copyMutation.mutate()}
             disabled={copyMutation.isPending}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:text-white disabled:opacity-60"
+            className="spendify-btn-secondary inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-medium disabled:opacity-60"
           >
-            <Copy className="h-3.5 w-3.5 text-violet-300" />
+            <Copy className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             <span>
               {copyMutation.isPending
                 ? "Copying…"
@@ -288,7 +288,7 @@ export function BudgetsPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-violet-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-violet-500"
+            className="spendify-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
           >
             <Plus className="h-4 w-4" />
             <span>Set Budget</span>
@@ -300,11 +300,20 @@ export function BudgetsPage() {
         <div
           role="status"
           aria-live="polite"
-          className={`rounded-2xl border px-4 py-3 text-xs ${
+          className="rounded-2xl border px-4 py-3 text-xs"
+          style={
             copyBanner.kind === "success"
-              ? "border-emerald-500/35 bg-emerald-950/35 text-emerald-200"
-              : "border-rose-500/35 bg-rose-950/40 text-rose-200"
-          }`}
+              ? {
+                  borderColor: "var(--positive)",
+                  backgroundColor: "var(--positive-soft)",
+                  color: "var(--positive)",
+                }
+              : {
+                  borderColor: "var(--negative)",
+                  backgroundColor: "var(--negative-soft)",
+                  color: "var(--negative)",
+                }
+          }
         >
           {copyBanner.text}
         </div>
@@ -314,17 +323,22 @@ export function BudgetsPage() {
       {warningCount > 0 || exceededCount > 0 ? (
         <div
           role="status"
-          className={`lunar-card flex flex-wrap items-center gap-3 rounded-2xl p-4 text-sm ${
+          className="lunar-card flex flex-wrap items-center gap-3 rounded-2xl p-4 text-sm"
+          style={
             exceededCount > 0
-              ? "border-rose-500/40 bg-rose-950/25 text-rose-100"
-              : "border-amber-500/40 bg-amber-950/25 text-amber-100"
-          }`}
+              ? {
+                  borderColor: "var(--negative)",
+                  backgroundColor: "var(--negative-soft)",
+                  color: "var(--negative)",
+                }
+              : {
+                  borderColor: "var(--warning)",
+                  backgroundColor: "var(--warning-soft)",
+                  color: "var(--warning)",
+                }
+          }
         >
-          <AlertTriangle
-            className={`h-4 w-4 shrink-0 ${
-              exceededCount > 0 ? "text-rose-400" : "text-amber-400"
-            }`}
-          />
+          <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
             {exceededCount > 0
               ? `${exceededCount} budget${exceededCount > 1 ? "s" : ""} exceeded`
@@ -349,23 +363,23 @@ export function BudgetsPage() {
           ))}
         </div>
       ) : isError ? (
-        <div className="lunar-card rounded-2xl p-8 text-center text-sm text-rose-200">
+        <div className="lunar-card rounded-2xl p-8 text-center text-sm text-[var(--negative)]">
           {error instanceof Error ? error.message : "Failed to load budgets."}
         </div>
       ) : !budgets.length ? (
         <div className="lunar-card rounded-3xl p-10 text-center">
-          <Wallet className="mx-auto h-8 w-8 text-violet-300" />
-          <h2 className="mt-3 text-base font-semibold text-white">
+          <Wallet className="mx-auto h-8 w-8 text-[var(--accent-primary)]" />
+          <h2 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
             No budgets set for {month}
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">
+          <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
             Create an overall monthly budget or per-category cap (like Food
             &amp; Mess or Hostel) to monitor spending automatically.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-violet-600 px-4 text-xs font-semibold text-white hover:bg-violet-500"
+            className="spendify-btn-primary mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
           >
             <Plus className="h-4 w-4" />
             <span>Set your first budget</span>
@@ -377,6 +391,16 @@ export function BudgetsPage() {
             const barWidth = Math.min(100, Math.max(0, budget.percentage));
             const isOver = budget.status === "exceeded";
             const isWarning = budget.status === "warning";
+            const statusColor = isOver
+              ? "var(--negative)"
+              : isWarning
+                ? "var(--warning)"
+                : "var(--positive)";
+            const statusBg = isOver
+              ? "var(--negative-soft)"
+              : isWarning
+                ? "var(--warning-soft)"
+                : "var(--positive-soft)";
 
             return (
               <article
@@ -391,24 +415,19 @@ export function BudgetsPage() {
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
                           style={{ backgroundColor: budget.categoryColor }}
                         />
-                        <h2 className="truncate text-base font-semibold text-white">
+                        <h2 className="truncate text-base font-semibold text-[var(--text-primary)]">
                           {budget.categoryName}
                         </h2>
                       </div>
-                      <p className="mt-1 text-xs text-slate-400">
+                      <p className="mt-1 text-xs text-[var(--text-muted)]">
                         {budget.currencyCode} • Alert at{" "}
                         {budget.alertThresholdPct}%
                       </p>
                     </div>
 
                     <span
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                        isOver
-                          ? "bg-rose-500/20 text-rose-200 ring-1 ring-rose-400/30"
-                          : isWarning
-                            ? "bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/30"
-                            : "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-400/30"
-                      }`}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                      style={{ backgroundColor: statusBg, color: statusColor }}
                     >
                       {isOver || isWarning ? (
                         <AlertTriangle className="h-3 w-3" />
@@ -427,12 +446,12 @@ export function BudgetsPage() {
 
                   <div className="mt-4 space-y-2">
                     <div className="flex items-baseline justify-between gap-2 text-sm">
-                      <span className="font-mono-num font-semibold text-white">
+                      <span className="font-mono-num font-semibold text-[var(--text-primary)]">
                         {formatMoneyMinor(
                           budget.spentMinor,
                           budget.currencyCode,
                         )}{" "}
-                        <span className="text-xs font-normal text-slate-400">
+                        <span className="text-xs font-normal text-[var(--text-muted)]">
                           spent of{" "}
                           {formatMoneyMinor(
                             budget.limitMinor,
@@ -440,33 +459,43 @@ export function BudgetsPage() {
                           )}
                         </span>
                       </span>
-                      <span className="font-mono-num text-xs text-slate-300">
+                      <span className="font-mono-num text-xs text-[var(--text-secondary)]">
                         {budget.percentage}%
                       </span>
                     </div>
 
-                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-800/80">
+                    <div
+                      role="progressbar"
+                      aria-label={`${budget.categoryName} budget progress`}
+                      aria-valuenow={Math.min(100, budget.percentage)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="h-2.5 overflow-hidden rounded-full"
+                      style={{ backgroundColor: "var(--surface-elevated)" }}
+                    >
                       <div
-                        className={`h-full rounded-full transition-[width] duration-300 ${
-                          isOver
-                            ? "bg-rose-400"
-                            : isWarning
-                              ? "bg-amber-400"
-                              : "bg-emerald-400"
-                        }`}
-                        style={{ width: `${barWidth}%` }}
+                        className="h-full rounded-full transition-[width] duration-300"
+                        style={{
+                          width: `${barWidth}%`,
+                          backgroundColor: statusColor,
+                        }}
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-800/70 pt-3">
+                <div
+                  className="mt-4 flex items-center justify-between border-t pt-3"
+                  style={{ borderColor: "var(--border-subtle)" }}
+                >
                   <p
-                    className={`font-mono-num text-xs font-medium ${
-                      budget.remainingMinor < 0
-                        ? "text-rose-300"
-                        : "text-emerald-300"
-                    }`}
+                    className="font-mono-num text-xs font-medium"
+                    style={{
+                      color:
+                        budget.remainingMinor < 0
+                          ? "var(--negative)"
+                          : "var(--positive)",
+                    }}
                   >
                     {budget.remainingMinor >= 0
                       ? `${formatMoneyMinor(budget.remainingMinor, budget.currencyCode)} remaining`
@@ -478,7 +507,7 @@ export function BudgetsPage() {
                       type="button"
                       onClick={() => openEditModal(budget)}
                       aria-label={`Edit ${budget.categoryName} budget`}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"
+                      className="spendify-btn-secondary flex h-9 w-9 items-center justify-center rounded-xl"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -489,14 +518,15 @@ export function BudgetsPage() {
                           type="button"
                           onClick={() => deleteMutation.mutate(budget.id)}
                           disabled={deleteMutation.isPending}
-                          className="min-h-9 rounded-xl bg-rose-600 px-2.5 text-xs font-semibold text-white hover:bg-rose-500"
+                          className="min-h-9 rounded-xl px-2.5 text-xs font-semibold text-white"
+                          style={{ backgroundColor: "var(--negative)" }}
                         >
                           Confirm
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-9 rounded-xl border border-slate-700 px-2 text-xs text-slate-300"
+                          className="spendify-btn-secondary min-h-9 rounded-xl px-2 text-xs"
                         >
                           Cancel
                         </button>
@@ -506,7 +536,7 @@ export function BudgetsPage() {
                         type="button"
                         onClick={() => setConfirmDeleteId(budget.id)}
                         aria-label={`Delete ${budget.categoryName} budget`}
-                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-rose-500/40 hover:text-rose-300"
+                        className="spendify-btn-secondary flex h-9 w-9 items-center justify-center rounded-xl hover:text-[var(--negative)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -522,25 +552,26 @@ export function BudgetsPage() {
       {/* Create / Edit Budget Modal */}
       {modalOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setModalOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={editingBudget ? "Edit budget" : "Set monthly budget"}
-            className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl p-6 shadow-2xl sm:max-w-md sm:rounded-3xl"
+            className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl p-6 sm:max-w-md sm:rounded-3xl"
+            style={{ backgroundColor: "var(--surface-card-strong)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-white">
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">
                 {editingBudget ? "Edit Budget" : `Set Budget (${month})`}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close modal"
-                className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -550,7 +581,12 @@ export function BudgetsPage() {
               <div
                 role="status"
                 aria-live="polite"
-                className="mb-4 rounded-xl border border-rose-500/40 bg-rose-950/40 px-3.5 py-2.5 text-sm text-rose-200"
+                className="mb-4 rounded-xl border px-3.5 py-2.5 text-sm"
+                style={{
+                  borderColor: "var(--negative)",
+                  backgroundColor: "var(--negative-soft)",
+                  color: "var(--negative)",
+                }}
               >
                 {formError}
               </div>
@@ -567,7 +603,7 @@ export function BudgetsPage() {
               <div>
                 <label
                   htmlFor={categorySelectId}
-                  className="mb-1.5 block text-sm font-medium text-slate-200"
+                  className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
                 >
                   Budget Scope
                 </label>
@@ -576,7 +612,7 @@ export function BudgetsPage() {
                   disabled={Boolean(editingBudget)}
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white disabled:opacity-60 focus:border-violet-400 focus:outline-none"
+                  className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base disabled:opacity-60 focus:outline-none"
                 >
                   <option value="">Overall Monthly Budget</option>
                   {expenseCategories.map((cat) => (
@@ -591,7 +627,7 @@ export function BudgetsPage() {
                 <div>
                   <label
                     htmlFor={currencySelectId}
-                    className="mb-1.5 block text-sm font-medium text-slate-200"
+                    className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
                   >
                     Currency
                   </label>
@@ -601,7 +637,7 @@ export function BudgetsPage() {
                     onChange={(e) =>
                       setCurrencyCode(e.target.value as CurrencyCode)
                     }
-                    className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+                    className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
                   >
                     {CURRENCY_LIST.map((cur) => (
                       <option key={cur.code} value={cur.code}>
@@ -614,7 +650,7 @@ export function BudgetsPage() {
                 <div>
                   <label
                     htmlFor={limitInputId}
-                    className="mb-1.5 block text-sm font-medium text-slate-200"
+                    className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
                   >
                     Limit ({CURRENCY_META[currencyCode].symbol})
                   </label>
@@ -634,7 +670,7 @@ export function BudgetsPage() {
                     value={limitText}
                     onChange={(e) => setLimitText(e.target.value)}
                     placeholder="5000"
-                    className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                    className="spendify-input min-h-12 w-full rounded-xl px-3.5 font-mono-num text-base focus:outline-none"
                   />
                 </div>
               </div>
@@ -642,7 +678,7 @@ export function BudgetsPage() {
               <div>
                 <label
                   htmlFor={thresholdInputId}
-                  className="mb-1.5 block text-sm font-medium text-slate-200"
+                  className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
                 >
                   Warning Threshold (%)
                 </label>
@@ -654,9 +690,9 @@ export function BudgetsPage() {
                   required
                   value={alertThresholdPct}
                   onChange={(e) => setAlertThresholdPct(e.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white focus:border-violet-400 focus:outline-none"
+                  className="spendify-input min-h-12 w-full rounded-xl px-3.5 font-mono-num text-base focus:outline-none"
                 />
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   Shows a warning and logs an alert once spending hits this
                   percentage
                   {thresholdPreviewAmount !== null
@@ -669,14 +705,14 @@ export function BudgetsPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-11 rounded-xl border border-slate-700 px-4 text-sm font-medium text-slate-300 hover:text-white"
+                  className="spendify-btn-secondary min-h-11 rounded-xl px-4 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saveMutation.isPending}
-                  className="min-h-11 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-500 disabled:opacity-60"
+                  className="spendify-btn-primary min-h-11 rounded-xl px-5 text-sm font-semibold disabled:opacity-60"
                 >
                   {saveMutation.isPending
                     ? "Saving…"

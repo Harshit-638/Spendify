@@ -94,7 +94,11 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
             if (!editingName.trim()) return;
             updateMutation.mutate({ id: cat.id, name: editingName.trim() });
           }}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/50 bg-slate-950/90 px-2 py-1"
+          className="inline-flex items-center gap-1.5 rounded-xl border px-2 py-1"
+          style={{
+            borderColor: "var(--border-strong)",
+            backgroundColor: "var(--surface-input)",
+          }}
         >
           <input
             type="text"
@@ -102,14 +106,14 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
             maxLength={50}
             onChange={(e) => setEditingName(e.target.value)}
             aria-label={`Rename ${cat.name}`}
-            className="w-32 bg-transparent text-xs text-white focus:outline-none"
+            className="w-32 bg-transparent text-xs text-[var(--text-primary)] focus:outline-none"
             autoFocus
           />
           <button
             type="submit"
             disabled={updateMutation.isPending}
             aria-label="Save category name"
-            className="rounded p-0.5 text-emerald-300 hover:bg-emerald-500/20"
+            className="rounded p-0.5 text-[var(--positive)] hover:bg-[var(--positive-soft)]"
           >
             <Check className="h-3.5 w-3.5" />
           </button>
@@ -117,7 +121,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
             type="button"
             onClick={() => setEditingId(null)}
             aria-label="Cancel rename"
-            className="rounded p-0.5 text-slate-400 hover:text-white"
+            className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -128,7 +132,11 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
     return (
       <span
         key={cat.id}
-        className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-200"
+        className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs text-[var(--text-primary)]"
+        style={{
+          borderColor: "var(--border-subtle)",
+          backgroundColor: "var(--surface-elevated)",
+        }}
       >
         <span
           className="h-2 w-2 rounded-full"
@@ -145,7 +153,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
                 setErrorMsg(null);
               }}
               aria-label={`Rename category ${cat.name}`}
-              className="rounded p-0.5 text-slate-400 hover:text-white"
+              className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               <Pencil className="h-3 w-3" />
             </button>
@@ -154,7 +162,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
               onClick={() => deleteMutation.mutate(cat.id)}
               disabled={deleteMutation.isPending}
               aria-label={`Delete category ${cat.name}`}
-              className="rounded p-0.5 text-slate-400 hover:text-rose-300"
+              className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--negative)]"
             >
               <Trash2 className="h-3 w-3" />
             </button>
@@ -170,17 +178,24 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
       className="lunar-card space-y-4 rounded-2xl p-5"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-sm font-semibold text-[var(--text-primary)]">
           Student &amp; Custom Categories
         </h2>
-        <span className="text-xs text-slate-400">{categories.length} total</span>
+        <span className="text-xs text-[var(--text-muted)]">
+          {categories.length} total
+        </span>
       </div>
 
       {errorMsg ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-xl border border-rose-500/35 bg-rose-950/40 px-3 py-2 text-xs text-rose-200"
+          className="rounded-xl border px-3 py-2 text-xs"
+          style={{
+            borderColor: "var(--negative)",
+            backgroundColor: "var(--negative-soft)",
+            color: "var(--negative)",
+          }}
         >
           {errorMsg}
         </p>
@@ -206,7 +221,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
         <div className="flex-1">
           <label
             htmlFor="new-cat-name"
-            className="mb-1 block text-xs text-slate-300"
+            className="mb-1 block text-xs text-[var(--text-secondary)]"
           >
             New Category Name
           </label>
@@ -217,14 +232,14 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
             value={newCatName}
             onChange={(e) => setNewCatName(e.target.value)}
             placeholder="Lab Supplies, Club Dues, Tutoring…"
-            className="min-h-11 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+            className="spendify-input min-h-11 w-full rounded-xl px-3 text-sm focus:outline-none"
           />
         </div>
 
         <div>
           <label
             htmlFor="new-cat-type"
-            className="mb-1 block text-xs text-slate-300"
+            className="mb-1 block text-xs text-[var(--text-secondary)]"
           >
             Type
           </label>
@@ -232,7 +247,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
             id="new-cat-type"
             value={newCatType}
             onChange={(e) => setNewCatType(e.target.value as TransactionType)}
-            className="min-h-11 rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-sm text-white focus:border-violet-400 focus:outline-none"
+            className="spendify-input min-h-11 rounded-xl px-3 text-sm focus:outline-none"
           >
             <option value="expense">Expense</option>
             <option value="income">Income</option>
@@ -247,7 +262,9 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
               onClick={() => setNewCatColor(swatch)}
               aria-label={`Select color ${swatch}`}
               className={`h-7 w-7 rounded-full border-2 ${
-                newCatColor === swatch ? "border-white" : "border-transparent"
+                newCatColor === swatch
+                  ? "border-[var(--text-primary)]"
+                  : "border-transparent"
               }`}
               style={{ backgroundColor: swatch }}
             />
@@ -257,7 +274,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
         <button
           type="submit"
           disabled={createMutation.isPending}
-          className="min-h-11 rounded-xl bg-violet-600 px-4 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-60"
+          className="spendify-btn-primary min-h-11 rounded-xl px-4 text-xs font-semibold disabled:opacity-60"
         >
           {createMutation.isPending ? "Adding…" : "Add Category"}
         </button>
@@ -265,7 +282,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
 
       <div className="space-y-3">
         <div>
-          <p className="mb-2 text-[11px] font-medium text-slate-400">
+          <p className="mb-2 text-[11px] font-medium text-[var(--text-muted)]">
             Expense categories ({expenseCategories.length})
           </p>
           <div className="flex flex-wrap gap-2">
@@ -273,7 +290,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
           </div>
         </div>
         <div>
-          <p className="mb-2 text-[11px] font-medium text-slate-400">
+          <p className="mb-2 text-[11px] font-medium text-[var(--text-muted)]">
             Income categories ({incomeCategories.length})
           </p>
           <div className="flex flex-wrap gap-2">

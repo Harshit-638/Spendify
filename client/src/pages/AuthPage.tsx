@@ -8,14 +8,17 @@ import {
   EyeOff,
   Lock,
   Mail,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
   User,
 } from "lucide-react";
 import { loginSchema, registerSchema } from "@spendify/shared";
 import { BrandMark } from "../components/BrandMark";
 import { spendifyApi } from "../lib/api";
 import { signIn, signUp } from "../lib/auth-client";
+import { useOptionalTheme } from "../lib/theme-context";
 
 interface AuthPageProps {
   mode: "login" | "register";
@@ -25,6 +28,8 @@ export function AuthPage({ mode }: AuthPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { resolvedTheme, toggleTheme } = useOptionalTheme();
+  const isDark = resolvedTheme === "dark";
 
   const nameId = useId();
   const emailId = useId();
@@ -61,14 +66,14 @@ export function AuthPage({ mode }: AuthPageProps) {
     const hasLettersAndNumbers = /[A-Za-z]/.test(value) && /\d/.test(value);
     const hasSymbolOrLong = value.length >= 12 || /[^A-Za-z0-9]/.test(value);
     if (hasLength && hasLettersAndNumbers && hasSymbolOrLong) {
-      return { label: "Strong password", color: "text-emerald-300" };
+      return { label: "Strong password", color: "text-[var(--positive)]" };
     }
     if (hasLength && hasLettersAndNumbers) {
-      return { label: "Good password", color: "text-violet-300" };
+      return { label: "Good password", color: "text-[var(--accent-primary)]" };
     }
     return {
       label: "Use 8+ chars with letters and numbers",
-      color: "text-amber-300",
+      color: "text-[var(--warning)]",
     };
   }
 
@@ -224,55 +229,74 @@ export function AuthPage({ mode }: AuthPageProps) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+    <div className="relative flex min-h-dvh flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+      <div className="fixed right-4 top-4 z-30">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={
+            isDark
+              ? "Switch to Sunrise Glow light theme"
+              : "Switch to Moonlight Galaxy dark theme"
+          }
+          className="spendify-btn-secondary flex h-10 w-10 items-center justify-center rounded-xl"
+        >
+          {isDark ? (
+            <Sun className="h-4 w-4 text-amber-300" />
+          ) : (
+            <Moon className="h-4 w-4 text-[var(--accent-primary)]" />
+          )}
+        </button>
+      </div>
+
       <div className="mx-auto grid w-full max-w-5xl items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        {/* Brand & Moonlight context panel */}
+        {/* Brand & Atmosphere context panel */}
         <section className="space-y-6 lg:col-span-6">
           <div className="flex items-center gap-3">
             <BrandMark className="h-11 w-11 shrink-0" />
             <div>
-              <p className="text-lg font-semibold tracking-tight text-white">
+              <p className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
                 Spendify
               </p>
-              <p className="text-xs font-medium text-violet-300/90">
+              <p className="text-xs font-medium text-[var(--accent-primary)]">
                 Track Smart. Spend Better.
               </p>
             </div>
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Calm money clarity for student life.
             </h1>
-            <p className="max-w-lg text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="max-w-lg text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
               Keep allowances, hostel expenses, shared friend splits, and
-              semester savings goals organized in one quiet midnight workspace.
+              semester savings goals organized in one calm workspace.
             </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="lunar-card rounded-2xl p-4">
-              <div className="mb-2 flex items-center gap-2 text-emerald-300">
+              <div className="mb-2 flex items-center gap-2 text-[var(--positive)]">
                 <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
                 <span className="text-xs font-medium">
-                  Private & isolated
+                  Private &amp; isolated
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-slate-300">
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Every ledger entry, budget, and goal is scoped strictly to your
                 authenticated account in Neon PostgreSQL.
               </p>
             </div>
             <div className="lunar-card rounded-2xl p-4">
-              <div className="mb-2 flex items-center gap-2 text-violet-300">
+              <div className="mb-2 flex items-center gap-2 text-[var(--accent-primary)]">
                 <Sparkles className="h-4 w-4" strokeWidth={1.75} />
                 <span className="text-xs font-medium">
                   Built for campus cashflow
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-slate-300">
-                Track daily spend limits, subscriptions, and roommate borrow &
-                lend balances without spreadsheet friction.
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                Track daily spend limits, subscriptions, and monthly category
+                budgets without spreadsheet friction.
               </p>
             </div>
           </div>
@@ -280,15 +304,21 @@ export function AuthPage({ mode }: AuthPageProps) {
 
         {/* Auth Form Card */}
         <section className="lg:col-span-6">
-          <div className="lunar-card mx-auto w-full max-w-md rounded-3xl p-6 shadow-2xl shadow-black/40 sm:p-8">
+          <div className="lunar-card mx-auto w-full max-w-md rounded-3xl p-6 sm:p-8">
             {/* Mode switch */}
-            <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-slate-700/60 bg-slate-950/60 p-1">
+            <div
+              className="mb-6 grid grid-cols-2 gap-1 rounded-xl border p-1"
+              style={{
+                borderColor: "var(--border-subtle)",
+                backgroundColor: "var(--surface-elevated)",
+              }}
+            >
               <Link
                 to="/login"
                 className={`flex min-h-10 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
                   mode === "login"
-                    ? "bg-violet-600 text-white"
-                    : "text-slate-300 hover:text-white"
+                    ? "spendify-btn-primary"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 Sign in
@@ -297,8 +327,8 @@ export function AuthPage({ mode }: AuthPageProps) {
                 to="/register"
                 className={`flex min-h-10 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
                   mode === "register"
-                    ? "bg-violet-600 text-white"
-                    : "text-slate-300 hover:text-white"
+                    ? "spendify-btn-primary"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 Create account
@@ -306,12 +336,12 @@ export function AuthPage({ mode }: AuthPageProps) {
             </div>
 
             <div className="mb-5 space-y-1">
-              <h2 className="text-xl font-semibold text-white">
+              <h2 className="text-xl font-semibold text-[var(--text-primary)]">
                 {mode === "login"
                   ? "Sign in to Spendify"
                   : "Create your student account"}
               </h2>
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-[var(--text-muted)]">
                 {mode === "login"
                   ? "Access your budgets, limits, and balances."
                   : "Start tracking expenses and goals in under a minute."}
@@ -322,9 +352,14 @@ export function AuthPage({ mode }: AuthPageProps) {
               <div
                 role="status"
                 aria-live="polite"
-                className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-500/35 bg-rose-950/40 px-3.5 py-3 text-sm text-rose-200"
+                className="mb-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm"
+                style={{
+                  borderColor: "var(--negative)",
+                  backgroundColor: "var(--negative-soft)",
+                  color: "var(--negative)",
+                }}
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{formError}</span>
               </div>
             ) : null}
@@ -334,14 +369,14 @@ export function AuthPage({ mode }: AuthPageProps) {
                 <div>
                   <label
                     htmlFor={nameId}
-                    className="mb-1.5 block text-sm font-medium text-slate-200"
+                    className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
                   >
                     Full name
                   </label>
                   <div className="relative">
                     <User
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
                     />
                     <input
                       id={nameId}
@@ -360,11 +395,11 @@ export function AuthPage({ mode }: AuthPageProps) {
                       onBlur={() => validateField("name")}
                       aria-invalid={Boolean(fieldErrors.name)}
                       placeholder="Aarav Sharma"
-                      className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/70 pl-10 pr-3.5 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                      className="spendify-input min-h-12 w-full rounded-xl pl-10 pr-3.5 text-base focus:outline-none"
                     />
                   </div>
                   {fieldErrors.name ? (
-                    <p className="mt-1.5 text-xs text-rose-300">
+                    <p className="mt-1.5 text-xs text-[var(--negative)]">
                       {fieldErrors.name}
                     </p>
                   ) : null}
@@ -374,14 +409,14 @@ export function AuthPage({ mode }: AuthPageProps) {
               <div>
                 <label
                   htmlFor={emailId}
-                  className="mb-1.5 block text-sm font-medium text-slate-200"
+                  className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
                 >
                   Email address
                 </label>
                 <div className="relative">
                   <Mail
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
                   />
                   <input
                     id={emailId}
@@ -402,11 +437,11 @@ export function AuthPage({ mode }: AuthPageProps) {
                     onBlur={() => validateField("email")}
                     aria-invalid={Boolean(fieldErrors.email)}
                     placeholder="you@university.edu"
-                    className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/70 pl-10 pr-3.5 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                    className="spendify-input min-h-12 w-full rounded-xl pl-10 pr-3.5 text-base focus:outline-none"
                   />
                 </div>
                 {fieldErrors.email ? (
-                  <p className="mt-1.5 text-xs text-rose-300">
+                  <p className="mt-1.5 text-xs text-[var(--negative)]">
                     {fieldErrors.email}
                   </p>
                 ) : null}
@@ -415,14 +450,14 @@ export function AuthPage({ mode }: AuthPageProps) {
               <div>
                 <label
                   htmlFor={passwordId}
-                  className="mb-1.5 block text-sm font-medium text-slate-200"
+                  className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
                 >
                   Password
                 </label>
                 <div className="relative">
                   <Lock
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
                   />
                   <input
                     id={passwordId}
@@ -447,14 +482,14 @@ export function AuthPage({ mode }: AuthPageProps) {
                     onBlur={() => validateField("password")}
                     aria-invalid={Boolean(fieldErrors.password)}
                     placeholder="At least 8 characters"
-                    className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/70 pl-10 pr-12 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                    className="spendify-input min-h-12 w-full rounded-xl pl-10 pr-12 text-base focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-pressed={showPassword}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200"
+                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -464,7 +499,10 @@ export function AuthPage({ mode }: AuthPageProps) {
                   </button>
                 </div>
                 {mode === "register" ? (
-                  <p id={passwordHintId} className="mt-1.5 text-xs text-slate-400">
+                  <p
+                    id={passwordHintId}
+                    className="mt-1.5 text-xs text-[var(--text-muted)]"
+                  >
                     {password ? (
                       <span className={getPasswordStrength(password)?.color}>
                         {getPasswordStrength(password)?.label}
@@ -475,7 +513,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                   </p>
                 ) : null}
                 {fieldErrors.password ? (
-                  <p className="mt-1.5 text-xs text-rose-300">
+                  <p className="mt-1.5 text-xs text-[var(--negative)]">
                     {fieldErrors.password}
                   </p>
                 ) : null}
@@ -484,7 +522,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
+                className="spendify-btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span>
                   {isSubmitting
@@ -500,16 +538,22 @@ export function AuthPage({ mode }: AuthPageProps) {
             </form>
 
             <div className="my-5 flex items-center gap-3">
-              <div className="h-px flex-1 bg-slate-800" />
-              <span className="text-xs text-slate-400">or</span>
-              <div className="h-px flex-1 bg-slate-800" />
+              <div
+                className="h-px flex-1"
+                style={{ backgroundColor: "var(--border-subtle)" }}
+              />
+              <span className="text-xs text-[var(--text-muted)]">or</span>
+              <div
+                className="h-px flex-1"
+                style={{ backgroundColor: "var(--border-subtle)" }}
+              />
             </div>
 
             <button
               type="button"
               onClick={handleGoogleSignIn}
               disabled={!googleEnabled || isGoogleLoading}
-              className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 text-sm font-medium text-slate-100 transition-colors hover:border-slate-500 hover:bg-slate-800/80 disabled:cursor-not-allowed disabled:opacity-55"
+              className="spendify-btn-secondary flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl px-4 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-55"
             >
               <svg
                 aria-hidden="true"
@@ -541,11 +585,16 @@ export function AuthPage({ mode }: AuthPageProps) {
             </button>
 
             {!googleEnabled ? (
-              <p className="mt-2.5 text-center text-xs text-slate-400">
+              <p className="mt-2.5 text-center text-xs text-[var(--text-muted)]">
                 Google sign-in activates once{" "}
-                <code className="text-slate-300">GOOGLE_CLIENT_ID</code> and{" "}
-                <code className="text-slate-300">GOOGLE_CLIENT_SECRET</code> are
-                configured in environment variables.
+                <code className="text-[var(--text-secondary)]">
+                  GOOGLE_CLIENT_ID
+                </code>{" "}
+                and{" "}
+                <code className="text-[var(--text-secondary)]">
+                  GOOGLE_CLIENT_SECRET
+                </code>{" "}
+                are configured in environment variables.
               </p>
             ) : null}
           </div>
