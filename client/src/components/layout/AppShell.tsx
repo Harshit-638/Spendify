@@ -91,8 +91,8 @@ export function AppShell() {
     setNotifOpen(false);
     await queryClient.cancelQueries();
     await signOut();
-    queryClient.clear();
     navigate("/login", { replace: true });
+    queryClient.clear();
   }
 
   const unreadCount = overview?.unreadNotificationsCount ?? 0;

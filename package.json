@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "npm run build --workspace=@spendify/shared && concurrently -n api,web -c magenta,cyan \"npm run dev --workspace=@spendify/server\" \"npm run dev --workspace=@spendify/client\"",
     "build": "npm run build --workspace=@spendify/shared && npm run build --workspace=@spendify/server && npm run build --workspace=@spendify/client",
+    "start": "npm run start --workspace=@spendify/server",
     "typecheck": "npm run build --workspace=@spendify/shared && npm run typecheck --workspace=@spendify/server && npm run typecheck --workspace=@spendify/client",
     "lint": "eslint .",
     "test": "npm run build --workspace=@spendify/shared && npm run test --workspace=@spendify/server && npm run test --workspace=@spendify/client",

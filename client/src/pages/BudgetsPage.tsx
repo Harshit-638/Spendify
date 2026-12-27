@@ -145,7 +145,20 @@ export function BudgetsPage() {
 
       return spendifyApi.createBudget(parsed.data);
     },
-    onSuccess: async () => {
+    onSuccess: async (savedItem) => {
+      if (savedItem) {
+        queryClient.setQueryData<{ month: string; items: BudgetItem[] }>(
+          ["budgets", month],
+          (prev) => {
+            const existing = prev?.items ?? [];
+            const exists = existing.some((b) => b.id === savedItem.id);
+            const nextItems = exists
+              ? existing.map((b) => (b.id === savedItem.id ? savedItem : b))
+              : [...existing, savedItem];
+            return { month, items: nextItems };
+          },
+        );
+      }
       setModalOpen(false);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["budgets"] }),

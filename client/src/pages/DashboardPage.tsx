@@ -159,12 +159,12 @@ export function DashboardPage() {
             {preferredCurrency})
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:text-white disabled:opacity-60"
+            className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:text-white disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`}
@@ -173,7 +173,7 @@ export function DashboardPage() {
           </button>
           <Link
             to="/settings"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:text-white"
+            className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:text-white"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Limits &amp; Currency</span>
@@ -181,7 +181,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setQuickAddOpen(true)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-violet-500"
+            className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-violet-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-violet-500"
           >
             <Plus className="h-4 w-4" />
             <span>Add Transaction</span>

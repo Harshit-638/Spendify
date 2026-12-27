@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -14,6 +17,9 @@ import { notificationsRouter } from "./modules/notifications/notifications.route
 import { transactionsRouter } from "./modules/transactions/transactions.routes.js";
 import { usersRouter } from "./modules/users/users.routes.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDistDir = path.resolve(__dirname, "../../client/dist");
+
 export function createApp() {
   const app = express();
 
@@ -22,12 +28,24 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: "cross-origin" },
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+          fontSrc: ["'self'", "https://fonts.gstatic.com"],
+          imgSrc: ["'self'", "data:", "https://lh3.googleusercontent.com"],
+          connectSrc: Array.from(
+            new Set(["'self'", env.CLIENT_ORIGIN, env.BETTER_AUTH_URL]),
+          ),
+        },
+      },
     }),
   );
 
   app.use(
     cors({
-      origin: env.CLIENT_ORIGIN,
+      origin: Array.from(new Set([env.CLIENT_ORIGIN, env.BETTER_AUTH_URL])),
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization"],
@@ -68,6 +86,19 @@ export function createApp() {
   app.use("/api/budgets", budgetsRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/notifications", notificationsRouter);
+
+  // In production, serve the compiled React SPA from the same Express service
+  const clientIndexHtml = path.join(clientDistDir, "index.html");
+  if (env.NODE_ENV === "production" && fs.existsSync(clientIndexHtml)) {
+    app.use(express.static(clientDistDir));
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api/")) {
+        next();
+        return;
+      }
+      res.sendFile(clientIndexHtml);
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);

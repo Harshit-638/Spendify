@@ -11,7 +11,9 @@ export const auth = betterAuth({
   }),
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
-  trustedOrigins: [env.CLIENT_ORIGIN],
+  trustedOrigins: Array.from(
+    new Set([env.CLIENT_ORIGIN, env.BETTER_AUTH_URL]),
+  ),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -34,7 +36,8 @@ export const auth = betterAuth({
     },
   },
   advanced: {
-    useSecureCookies: env.NODE_ENV === "production",
+    useSecureCookies:
+      env.NODE_ENV === "production" && env.BETTER_AUTH_URL.startsWith("https://"),
   },
   databaseHooks: {
     user: {
