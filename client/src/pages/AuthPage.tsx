@@ -24,6 +24,74 @@ interface AuthPageProps {
   mode: "login" | "register";
 }
 
+function getFriendlyAuthError(
+  error: unknown,
+  mode: "login" | "register",
+): string {
+  const errObj =
+    typeof error === "object" && error !== null
+      ? (error as { code?: unknown; message?: unknown; status?: unknown })
+      : null;
+
+  const code = typeof errObj?.code === "string" ? errObj.code.toUpperCase() : "";
+  const rawMessage =
+    error instanceof Error
+      ? error.message
+      : typeof errObj?.message === "string"
+        ? errObj.message
+        : "";
+  const msg = rawMessage.toLowerCase();
+  const status = typeof errObj?.status === "number" ? errObj.status : undefined;
+
+  if (
+    msg.includes("failed to fetch") ||
+    msg.includes("networkerror") ||
+    msg.includes("load failed") ||
+    msg.includes("econnrefused") ||
+    status === 0
+  ) {
+    return "Unable to connect. Please try again.";
+  }
+
+  if (
+    code.includes("USER_ALREADY_EXISTS") ||
+    msg.includes("already exists")
+  ) {
+    return "An account with this email already exists.";
+  }
+
+  if (code.includes("INVALID_EMAIL") || msg.includes("valid email")) {
+    return "Enter a valid email address.";
+  }
+
+  if (
+    code.includes("PASSWORD_TOO_SHORT") ||
+    msg.includes("at least 8 characters")
+  ) {
+    return "Password must contain at least 8 characters.";
+  }
+
+  if (
+    code.includes("INVALID_EMAIL_OR_PASSWORD") ||
+    code.includes("INVALID_PASSWORD") ||
+    msg.includes("invalid email or password")
+  ) {
+    return "Invalid email or password.";
+  }
+
+  if (status && status >= 500) {
+    return mode === "register"
+      ? "Unable to complete registration right now. Please try again."
+      : "Unable to sign in right now. Please try again.";
+  }
+
+  return rawMessage
+    ? rawMessage
+    : mode === "register"
+      ? "Unable to create your account."
+      : "Invalid email or password.";
+}
+
 export function AuthPage({ mode }: AuthPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -124,6 +192,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     setFormError(null);
 
     if (mode === "register") {
@@ -149,19 +218,13 @@ export function AuthPage({ mode }: AuthPageProps) {
           password: parsed.data.password,
         });
         if (result.error) {
-          setFormError(
-            result.error.message || "Unable to create your account.",
-          );
+          setFormError(getFriendlyAuthError(result.error, "register"));
           return;
         }
         await queryClient.invalidateQueries();
         navigate(redirectTo, { replace: true });
       } catch (err) {
-        setFormError(
-          err instanceof Error
-            ? err.message
-            : "Authentication service could not be reached.",
-        );
+        setFormError(getFriendlyAuthError(err, "register"));
       } finally {
         setIsSubmitting(false);
       }
@@ -190,18 +253,14 @@ export function AuthPage({ mode }: AuthPageProps) {
       });
 
       if (result.error) {
-        setFormError(result.error.message || "Invalid email or password.");
+        setFormError(getFriendlyAuthError(result.error, "login"));
         return;
       }
 
       await queryClient.invalidateQueries();
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setFormError(
-        err instanceof Error
-          ? err.message
-          : "Authentication service could not be reached.",
-      );
+      setFormError(getFriendlyAuthError(err, "login"));
     } finally {
       setIsSubmitting(false);
     }

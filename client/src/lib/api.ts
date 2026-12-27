@@ -30,7 +30,28 @@ import type {
   UserProfile,
 } from "@spendify/shared";
 
-const API_BASE = import.meta.env.VITE_API_URL?.trim() ?? "";
+const RAW_API_URL = import.meta.env.VITE_API_URL?.trim() ?? "";
+
+export function getApiBaseUrl(): string {
+  if (!RAW_API_URL) return "";
+
+  if (typeof window !== "undefined") {
+    const isLocalBrowser =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const pointsToLocalhost =
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(RAW_API_URL);
+
+    // Never allow a leaked localhost VITE_API_URL to break a deployed origin
+    if (!isLocalBrowser && pointsToLocalhost) {
+      return "";
+    }
+  }
+
+  return RAW_API_URL.replace(/\/+$/, "");
+}
+
+const API_BASE = getApiBaseUrl();
 
 export class ApiError extends Error {
   status: number;
@@ -47,14 +68,23 @@ async function apiRequest<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init.headers ?? {}),
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(init.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      "NETWORK_ERROR",
+      "Unable to connect. Please try again.",
+    );
+  }
 
   const payload = await response.json().catch(() => null);
 

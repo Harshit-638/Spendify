@@ -48,8 +48,29 @@ if (!parsed.success) {
   throw new Error(`Invalid server environment configuration: ${issues}`);
 }
 
+const isLocalAuthUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(
+  parsed.data.BETTER_AUTH_URL,
+);
+
+const allowedOrigins = Array.from(
+  new Set([
+    parsed.data.CLIENT_ORIGIN,
+    parsed.data.BETTER_AUTH_URL,
+    ...(renderUrl ? [renderUrl] : []),
+    ...(parsed.data.NODE_ENV !== "production" || isLocalAuthUrl
+      ? [
+          "http://localhost:5173",
+          "http://localhost:4000",
+          "http://127.0.0.1:5173",
+          "http://127.0.0.1:4000",
+        ]
+      : []),
+  ]),
+);
+
 export const env = {
   ...parsed.data,
+  allowedOrigins,
   googleOAuthEnabled: Boolean(
     parsed.data.GOOGLE_CLIENT_ID.trim() &&
       parsed.data.GOOGLE_CLIENT_SECRET.trim(),

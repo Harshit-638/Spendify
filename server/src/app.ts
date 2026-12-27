@@ -38,9 +38,7 @@ export function createApp() {
           styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
           fontSrc: ["'self'", "https://fonts.gstatic.com"],
           imgSrc: ["'self'", "data:", "https://lh3.googleusercontent.com"],
-          connectSrc: Array.from(
-            new Set(["'self'", env.CLIENT_ORIGIN, env.BETTER_AUTH_URL]),
-          ),
+          connectSrc: Array.from(new Set(["'self'", ...env.allowedOrigins])),
         },
       },
     }),
@@ -48,7 +46,7 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: Array.from(new Set([env.CLIENT_ORIGIN, env.BETTER_AUTH_URL])),
+      origin: env.allowedOrigins,
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization"],

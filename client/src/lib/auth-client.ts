@@ -1,6 +1,7 @@
 import { createAuthClient } from "better-auth/react";
+import { getApiBaseUrl } from "./api";
 
-const apiOrigin = import.meta.env.VITE_API_URL?.trim();
+const apiOrigin = getApiBaseUrl();
 
 export const authClient = createAuthClient({
   baseURL:
