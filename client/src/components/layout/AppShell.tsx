@@ -140,6 +140,9 @@ export function AppShell() {
         style={{
           backgroundColor: "var(--surface-topbar)",
           borderColor: "var(--border-subtle)",
+          boxShadow: isDark
+            ? undefined
+            : "0 4px 18px -8px rgba(130, 82, 52, 0.12)",
         }}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:gap-4 lg:px-8">
@@ -171,18 +174,9 @@ export function AppShell() {
                       className={({ isActive }) =>
                         `flex items-center gap-2 whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium transition-colors lg:px-3.5 lg:py-2 lg:text-sm ${
                           isActive
-                            ? "text-[var(--text-primary)]"
+                            ? "spendify-nav-active"
                             : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                         }`
-                      }
-                      style={({ isActive }) =>
-                        isActive
-                          ? {
-                              backgroundColor: "var(--accent-primary-soft)",
-                              boxShadow:
-                                "inset 0 0 0 1px var(--border-strong)",
-                            }
-                          : undefined
                       }
                     >
                       {({ isActive }) => (
@@ -191,7 +185,9 @@ export function AppShell() {
                             className="hidden h-4 w-4 shrink-0 xl:block"
                             style={{
                               color: isActive
-                                ? "var(--accent-primary)"
+                                ? isDark
+                                  ? "var(--accent-primary)"
+                                  : "#FFFFFF"
                                 : "var(--text-muted)",
                             }}
                             strokeWidth={1.85}
@@ -260,10 +256,12 @@ export function AppShell() {
                   ? "Switch to Sunrise & Sunset Nature"
                   : "Switch to Moonlight Galaxy"
               }
-              className="flex h-9 items-center gap-1.5 rounded-full border px-1.5 text-xs"
+              className="flex h-9 items-center gap-1 rounded-full border p-1 text-xs"
               style={{
                 borderColor: "var(--border-strong)",
-                backgroundColor: "var(--surface-elevated)",
+                backgroundColor: isDark
+                  ? "var(--surface-elevated)"
+                  : "rgba(255, 253, 248, 0.9)",
               }}
             >
               <span
@@ -284,8 +282,8 @@ export function AppShell() {
                 style={
                   !isDark
                     ? {
-                        backgroundColor: "var(--accent-primary-soft)",
-                        color: "var(--accent-primary)",
+                        backgroundColor: "#FFB347",
+                        color: "#26344A",
                       }
                     : { color: "var(--text-muted)" }
                 }

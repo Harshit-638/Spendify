@@ -25,36 +25,41 @@ export function MoonlightBackdrop() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
+        {/* Warm cream base */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 85% 45% at 78% -6%, rgba(251, 146, 60, 0.22), transparent 62%), radial-gradient(ellipse 70% 42% at 18% 0%, rgba(196, 181, 253, 0.28), transparent 60%), linear-gradient(180deg, #FDF9F3 0%, #FAF5EC 55%, #F7EFE3 100%)",
+              "linear-gradient(180deg, #FBEAD8 0%, #FFF4DF 52%, #FCE2C4 100%)",
           }}
         />
-        <div className="absolute inset-x-0 top-0 h-80 overflow-hidden opacity-25">
-          <img
-            src="/landscapes/netherlands-windmill.webp"
-            alt=""
-            width={1440}
-            height={900}
-            decoding="async"
-            fetchPriority="low"
-            className="h-full w-full object-cover object-center"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(253, 249, 243, 0.35) 0%, rgba(250, 246, 240, 0.85) 70%, #FAF6F0 100%)",
-            }}
-          />
-        </div>
+
+        {/* Full-width coastal beach sunset photography matching reference */}
+        <img
+          src="/landscapes/beach-sunset.webp"
+          alt=""
+          width={1600}
+          height={1067}
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_52%]"
+        />
+
+        {/* Warm lavender, coral-pink & sunlit cream atmospheric balance */}
         <div
-          className="sunrise-drift absolute -top-24 right-[10%] h-72 w-[38rem] rounded-full blur-3xl"
+          className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle, rgba(251, 146, 60, 0.2) 0%, rgba(253, 224, 71, 0.12) 45%, transparent 72%)",
+              "linear-gradient(180deg, rgba(168, 185, 231, 0.24) 0%, rgba(255, 244, 223, 0.14) 36%, rgba(255, 244, 223, 0.22) 72%, rgba(255, 244, 223, 0.34) 100%)",
+          }}
+        />
+
+        {/* Soft golden sunset horizon bloom */}
+        <div
+          className="sunrise-drift absolute left-1/2 top-[16%] h-64 w-[44rem] -translate-x-1/2 rounded-full blur-3xl"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(255, 179, 71, 0.26) 0%, rgba(244, 123, 101, 0.16) 45%, transparent 74%)",
           }}
         />
       </div>

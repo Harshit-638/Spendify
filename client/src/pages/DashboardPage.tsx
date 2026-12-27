@@ -368,18 +368,25 @@ export function DashboardPage() {
         )
       : 0;
 
-  const incomeStroke = isDark ? "#22E59B" : "#15803D";
-  const expenseStroke = isDark ? "#38BDF8" : "#6D4AFF";
+  const incomeStroke = isDark ? "#22E59B" : "#10B981";
+  const expenseStroke = isDark ? "#38BDF8" : "#2563EB";
+  const savingsSpark = isDark ? "#22E59B" : "#F59E0B";
   const firstName = profile.name.split(" ")[0] || "Student";
 
   return (
     <div className="space-y-5">
-      {/* Greeting Header directly over the aurora sky / sunrise backdrop */}
+      {/* Greeting Header directly over the aurora sky / beach sunset backdrop */}
       <section
         aria-label="Welcome greeting"
         className="flex flex-col justify-between gap-4 pt-1 sm:flex-row sm:items-end"
       >
-        <div className="space-y-2">
+        <div
+          className={`space-y-2 ${
+            !isDark
+              ? "[text-shadow:0_1px_12px_rgba(255,253,248,0.85)]"
+              : ""
+          }`}
+        >
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {getTimeGreeting()}, {firstName}! ✨
           </h1>
@@ -673,8 +680,8 @@ export function DashboardPage() {
                   ]
                 : [0, 0]
             }
-            stroke={incomeStroke}
-            fill={incomeStroke}
+            stroke={savingsSpark}
+            fill={savingsSpark}
           />
         </div>
       </section>
@@ -735,7 +742,7 @@ export function DashboardPage() {
             </span>
           </div>
 
-          <div className="relative h-56 w-full flex-1">
+          <div className="relative h-56 min-h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={chartData}
@@ -841,7 +848,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/analytics"
-              className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+              className="text-xs font-medium text-[var(--link-accent)] hover:underline"
             >
               Details
             </Link>
@@ -941,7 +948,7 @@ export function DashboardPage() {
               </div>
               <Link
                 to="/budgets"
-                className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                className="text-xs font-medium text-[var(--link-accent)] hover:underline"
               >
                 View Details →
               </Link>
@@ -987,7 +994,9 @@ export function DashboardPage() {
                             ? "var(--negative)"
                             : budgetDisplay.status === "warning"
                               ? "var(--warning)"
-                              : "var(--positive)",
+                              : isDark
+                                ? "var(--positive)"
+                                : "#F59528",
                       }}
                     />
                   </div>
@@ -1039,14 +1048,14 @@ export function DashboardPage() {
                 src={
                   isDark
                     ? "/landscapes/aurora-emerald.webp"
-                    : "/landscapes/dolomites-sunrise.webp"
+                    : "/landscapes/netherlands-windmill.webp"
                 }
                 alt=""
                 width={400}
                 height={140}
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-cover object-bottom opacity-45"
+                className="absolute inset-0 h-full w-full object-cover object-bottom opacity-60"
               />
               <div
                 aria-hidden="true"
@@ -1054,7 +1063,7 @@ export function DashboardPage() {
                 style={{
                   background: isDark
                     ? "linear-gradient(125deg, rgba(6, 20, 34, 0.84) 0%, rgba(7, 26, 40, 0.56) 100%)"
-                    : "linear-gradient(125deg, rgba(255, 252, 247, 0.88) 0%, rgba(250, 244, 236, 0.62) 100%)",
+                    : "linear-gradient(95deg, rgba(255, 250, 238, 0.94) 0%, rgba(255, 245, 224, 0.72) 55%, rgba(255, 236, 205, 0.32) 100%)",
                 }}
               />
               <div className="relative z-10 flex items-center gap-3">
@@ -1117,7 +1126,7 @@ export function DashboardPage() {
               </div>
               <Link
                 to="/transactions"
-                className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                className="text-xs font-medium text-[var(--link-accent)] hover:underline"
               >
                 View All →
               </Link>
@@ -1188,7 +1197,7 @@ export function DashboardPage() {
               </div>
               <Link
                 to="/goals"
-                className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                className="text-xs font-medium text-[var(--link-accent)] hover:underline"
               >
                 View All →
               </Link>
@@ -1263,12 +1272,18 @@ export function DashboardPage() {
 
                   <Link
                     to="/goals"
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors"
-                    style={{
-                      borderColor: "var(--border-strong)",
-                      backgroundColor: "var(--positive-soft)",
-                      color: "var(--positive)",
-                    }}
+                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors ${
+                      !isDark ? "spendify-btn-primary" : "border"
+                    }`}
+                    style={
+                      isDark
+                        ? {
+                            borderColor: "var(--border-strong)",
+                            backgroundColor: "var(--positive-soft)",
+                            color: "var(--positive)",
+                          }
+                        : undefined
+                    }
                   >
                     <Gift className="h-3.5 w-3.5" />
                     <span>Add Contribution</span>
@@ -1297,10 +1312,14 @@ export function DashboardPage() {
               >
                 <span
                   className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={{
-                    backgroundColor: "var(--positive-soft)",
-                    color: "var(--positive)",
-                  }}
+                  style={
+                    isDark
+                      ? {
+                          backgroundColor: "var(--positive-soft)",
+                          color: "var(--positive)",
+                        }
+                      : { backgroundColor: "#F59528", color: "#FFFFFF" }
+                  }
                 >
                   <Plus className="h-4 w-4" strokeWidth={2.5} />
                 </span>
@@ -1315,10 +1334,14 @@ export function DashboardPage() {
               >
                 <span
                   className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={{
-                    backgroundColor: "var(--accent-primary-soft)",
-                    color: "var(--accent-primary)",
-                  }}
+                  style={
+                    isDark
+                      ? {
+                          backgroundColor: "var(--accent-primary-soft)",
+                          color: "var(--accent-primary)",
+                        }
+                      : { backgroundColor: "#2563EB", color: "#FFFFFF" }
+                  }
                 >
                   <PieChart className="h-4 w-4" />
                 </span>
@@ -1333,10 +1356,14 @@ export function DashboardPage() {
               >
                 <span
                   className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={{
-                    backgroundColor: "var(--accent-secondary-soft)",
-                    color: "var(--accent-secondary)",
-                  }}
+                  style={
+                    isDark
+                      ? {
+                          backgroundColor: "var(--accent-secondary-soft)",
+                          color: "var(--accent-secondary)",
+                        }
+                      : { backgroundColor: "#10B981", color: "#FFFFFF" }
+                  }
                 >
                   <Target className="h-4 w-4" />
                 </span>
@@ -1351,10 +1378,17 @@ export function DashboardPage() {
               >
                 <span
                   className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={{
-                    backgroundColor: "var(--positive-soft)",
-                    color: "var(--positive)",
-                  }}
+                  style={
+                    isDark
+                      ? {
+                          backgroundColor: "var(--positive-soft)",
+                          color: "var(--positive)",
+                        }
+                      : {
+                          backgroundColor: "rgba(124, 58, 237, 0.14)",
+                          color: "#6D28D9",
+                        }
+                  }
                 >
                   <BarChart3 className="h-4 w-4" />
                 </span>

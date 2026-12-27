@@ -278,13 +278,13 @@ export function AuthPage({ mode }: AuthPageProps) {
             <img
               src={
                 isDark
-                  ? "/landscapes/aurora-norway.webp"
-                  : "/landscapes/netherlands-windmill.webp"
+                  ? "/landscapes/aurora-emerald.webp"
+                  : "/landscapes/beach-sunset.webp"
               }
               alt={
                 isDark
-                  ? "Aurora borealis over snowy Norwegian peaks"
-                  : "Classic Dutch windmills illuminated by golden sunset sky"
+                  ? "Emerald northern lights over dark forest silhouette"
+                  : "Warm golden beach sunset horizon"
               }
               width={1440}
               height={900}
@@ -303,8 +303,8 @@ export function AuthPage({ mode }: AuthPageProps) {
             />
             <p className="absolute bottom-3 left-4 text-xs font-medium text-white">
               {isDark
-                ? "Moonlight Galaxy · Norway Northern Lights"
-                : "Sunrise & Sunset Nature · Kinderdijk, Netherlands"}
+                ? "Moonlight Galaxy · Northern Lights"
+                : "Sunrise & Sunset Nature · Coastal Horizon"}
             </p>
           </div>
 

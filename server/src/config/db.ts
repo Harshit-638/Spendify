@@ -7,8 +7,13 @@ import * as schema from "../db/schema/index.js";
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
   max: 8,
-  idleTimeoutMillis: 30_000,
+  idleTimeoutMillis: 20_000,
   connectionTimeoutMillis: 10_000,
+});
+
+// Prevent idle Neon pooler disconnects (ECONNRESET) from crashing the process
+pool.on("error", (err) => {
+  console.error("Postgres pool idle client error:", err.message);
 });
 
 export const db = drizzle(pool, { schema });
