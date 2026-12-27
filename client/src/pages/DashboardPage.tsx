@@ -61,7 +61,12 @@ export function DashboardPage() {
 
   if (isPending) {
     return (
-      <div className="space-y-6">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Loading dashboard overview"
+        className="space-y-6"
+      >
         <div className="h-10 w-64 animate-pulse rounded-xl bg-slate-800/60" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
@@ -209,6 +214,7 @@ export function DashboardPage() {
                 <button
                   key={bucket.currencyCode}
                   type="button"
+                  aria-pressed={activeCurrency === bucket.currencyCode}
                   onClick={() => setSelectedChartCurrency(bucket.currencyCode)}
                   className={`rounded-lg border px-2.5 py-1 font-mono-num text-xs transition-colors ${
                     activeCurrency === bucket.currencyCode
@@ -558,6 +564,12 @@ export function DashboardPage() {
                 Set an overall or category budget to track spending progress and
                 early warnings.
               </p>
+              <Link
+                to="/budgets"
+                className="mt-3 inline-flex min-h-9 items-center rounded-lg bg-violet-600/20 px-3 text-xs font-medium text-violet-200 ring-1 ring-violet-400/30 hover:bg-violet-600/30"
+              >
+                Set budget
+              </Link>
             </div>
           ) : (
             <ul className="mt-4 space-y-3.5">
@@ -591,10 +603,23 @@ export function DashboardPage() {
                       style={{ width: `${Math.min(100, b.percentage)}%` }}
                     />
                   </div>
-                  <p className="font-mono-num text-[11px] text-slate-400">
-                    {formatMoneyMinor(b.spentMinor, b.currencyCode)} of{" "}
-                    {formatMoneyMinor(b.limitMinor, b.currencyCode)}
-                  </p>
+                  <div className="flex items-center justify-between gap-2 font-mono-num text-[11px] text-slate-400">
+                    <span>
+                      {formatMoneyMinor(b.spentMinor, b.currencyCode)} of{" "}
+                      {formatMoneyMinor(b.limitMinor, b.currencyCode)}
+                    </span>
+                    <span
+                      className={
+                        b.remainingMinor < 0
+                          ? "text-rose-300"
+                          : "text-slate-300"
+                      }
+                    >
+                      {b.remainingMinor >= 0
+                        ? `${formatMoneyMinor(b.remainingMinor, b.currencyCode)} left`
+                        : `${formatMoneyMinor(Math.abs(b.remainingMinor), b.currencyCode)} over`}
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -624,6 +649,13 @@ export function DashboardPage() {
                 Your latest expenses and income entries will appear here as soon
                 as you start logging.
               </p>
+              <button
+                type="button"
+                onClick={() => setQuickAddOpen(true)}
+                className="mt-3 inline-flex min-h-9 items-center rounded-lg bg-violet-600/20 px-3 text-xs font-medium text-violet-200 ring-1 ring-violet-400/30 hover:bg-violet-600/30"
+              >
+                Add transaction
+              </button>
             </div>
           ) : (
             <ul className="mt-4 divide-y divide-slate-800/70">
