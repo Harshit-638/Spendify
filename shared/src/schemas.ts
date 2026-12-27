@@ -38,6 +38,7 @@ export const notificationTypeSchema = z.enum([
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 
 const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+const monthStringRegex = /^\d{4}-\d{2}$/;
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address").max(255),
@@ -119,3 +120,39 @@ export const notificationListQuerySchema = z.object({
     .optional()
     .transform((v) => v === "true"),
 });
+
+export const createBudgetSchema = z.object({
+  categoryId: z.string().uuid("Invalid category").nullable().optional(),
+  month: z
+    .string()
+    .regex(monthStringRegex, "Month must be in YYYY-MM format"),
+  currencyCode: currencyCodeSchema,
+  limitMinor: z
+    .number()
+    .int("Budget limit must be a whole minor-unit integer")
+    .positive("Budget limit must be greater than zero")
+    .max(1_000_000_000, "Budget limit exceeds maximum allowed value"),
+  alertThresholdPct: z.number().int().min(10).max(100).default(80),
+});
+export type CreateBudgetInput = z.infer<typeof createBudgetSchema>;
+
+export const updateBudgetSchema = z
+  .object({
+    currencyCode: currencyCodeSchema.optional(),
+    limitMinor: z
+      .number()
+      .int("Budget limit must be a whole minor-unit integer")
+      .positive("Budget limit must be greater than zero")
+      .max(1_000_000_000, "Budget limit exceeds maximum allowed value")
+      .optional(),
+    alertThresholdPct: z.number().int().min(10).max(100).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update.",
+  });
+export type UpdateBudgetInput = z.infer<typeof updateBudgetSchema>;
+
+export const budgetListQuerySchema = z.object({
+  month: z.string().regex(monthStringRegex).optional(),
+});
+export type BudgetListQuery = z.infer<typeof budgetListQuerySchema>;

@@ -7,6 +7,7 @@ import { checkDatabaseHealth } from "./config/db.js";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { apiRateLimiter, authRateLimiter } from "./middleware/rateLimit.js";
+import { budgetsRouter } from "./modules/budgets/budgets.routes.js";
 import { categoriesRouter } from "./modules/categories/categories.routes.js";
 import { dashboardRouter } from "./modules/dashboard/dashboard.routes.js";
 import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
@@ -64,6 +65,7 @@ export function createApp() {
   app.use("/api/users", usersRouter);
   app.use("/api/categories", categoriesRouter);
   app.use("/api/transactions", transactionsRouter);
+  app.use("/api/budgets", budgetsRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/notifications", notificationsRouter);
 

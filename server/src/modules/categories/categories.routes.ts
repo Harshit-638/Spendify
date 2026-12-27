@@ -95,7 +95,10 @@ categoriesRouter.post(
 
       res.status(201).json(created);
     } catch (error) {
-      if ((error as { code?: string })?.code === "23505") {
+      const pgCode =
+        (error as { code?: string; cause?: { code?: string } })?.code ??
+        (error as { cause?: { code?: string } })?.cause?.code;
+      if (pgCode === "23505") {
         res.status(409).json({
           error: {
             code: "CONFLICT",

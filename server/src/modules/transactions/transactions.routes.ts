@@ -16,6 +16,7 @@ import { db } from "../../config/db.js";
 import { categories, transactions } from "../../db/schema/index.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { validateBody, validateQuery } from "../../middleware/validate.js";
+import { evaluateBudgetAlerts } from "../budgets/budgets.service.js";
 
 export const transactionsRouter = Router();
 
@@ -233,6 +234,9 @@ transactionsRouter.post(
         .returning({ id: transactions.id });
 
       const item = await fetchTransactionById(inserted!.id, userId);
+      if (item && item.type === "expense") {
+        await evaluateBudgetAlerts(userId, item.occurredOn.slice(0, 7));
+      }
       res.status(201).json(item);
     } catch (error) {
       next(error);
@@ -314,6 +318,9 @@ transactionsRouter.patch(
         .where(and(eq(transactions.id, txId), eq(transactions.userId, userId)));
 
       const updated = await fetchTransactionById(txId, userId);
+      if (updated && updated.type === "expense") {
+        await evaluateBudgetAlerts(userId, updated.occurredOn.slice(0, 7));
+      }
       res.json(updated);
     } catch (error) {
       next(error);

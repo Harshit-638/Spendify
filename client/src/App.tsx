@@ -8,8 +8,8 @@ import { AppShell } from "./components/layout/AppShell";
 import { MoonlightBackdrop } from "./components/layout/MoonlightBackdrop";
 import { queryClient } from "./lib/queryClient";
 import { AuthPage } from "./pages/AuthPage";
+import { BudgetsPage } from "./pages/BudgetsPage";
 import { DashboardPage } from "./pages/DashboardPage";
-import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
 
@@ -28,36 +28,7 @@ export function App() {
             <Route element={<AppShell />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/transactions" element={<TransactionsPage />} />
-              <Route
-                path="/budgets"
-                element={
-                  <ModulePlaceholderPage
-                    title="Budgets & Savings Goals"
-                    description="Monthly category caps, threshold alerts, and goal contribution ledgers are ready in Neon and will open in Phase 2."
-                    tablesReady={["budgets", "savings_goals", "goal_contributions"]}
-                  />
-                }
-              />
-              <Route
-                path="/borrow-lend"
-                element={
-                  <ModulePlaceholderPage
-                    title="Borrow & Lend Ledger"
-                    description="Track money lent to or borrowed from classmates and roommates with partial repayments and due-date reminders."
-                    tablesReady={["borrow_lend", "repayments"]}
-                  />
-                }
-              />
-              <Route
-                path="/subscriptions"
-                element={
-                  <ModulePlaceholderPage
-                    title="Recurring Subscriptions"
-                    description="Monitor student plans, hostel utilities, and upcoming renewal dates without surprise charges."
-                    tablesReady={["subscriptions", "notifications"]}
-                  />
-                }
-              />
+              <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
             </Route>
           </Route>

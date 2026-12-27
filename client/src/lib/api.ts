@@ -1,6 +1,8 @@
 import type {
   AuthCapabilities,
+  BudgetItem,
   CategoryItem,
+  CreateBudgetInput,
   CreateCategoryInput,
   CreateTransactionInput,
   DashboardOverview,
@@ -8,6 +10,7 @@ import type {
   TransactionItem,
   TransactionListQuery,
   TransactionListResponse,
+  UpdateBudgetInput,
   UpdateTransactionInput,
   UpdateUserProfileInput,
   UserProfile,
@@ -110,6 +113,24 @@ export const spendifyApi = {
     }),
   deleteTransaction: (id: string) =>
     apiRequest<{ ok: boolean; id: string }>(`/api/transactions/${id}`, {
+      method: "DELETE",
+    }),
+  getBudgets: (month?: string) =>
+    apiRequest<{ month: string; items: BudgetItem[] }>(
+      `/api/budgets${buildQueryString({ month })}`,
+    ),
+  createBudget: (input: CreateBudgetInput) =>
+    apiRequest<BudgetItem>("/api/budgets", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  updateBudget: (id: string, input: UpdateBudgetInput) =>
+    apiRequest<BudgetItem>(`/api/budgets/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  deleteBudget: (id: string) =>
+    apiRequest<{ ok: boolean; id: string }>(`/api/budgets/${id}`, {
       method: "DELETE",
     }),
   getNotifications: (limit = 15) =>

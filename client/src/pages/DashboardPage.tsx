@@ -15,12 +15,10 @@ import {
   ArrowUpRight,
   CalendarClock,
   Globe2,
-  Handshake,
   PieChart,
   Plus,
   RefreshCw,
   SlidersHorizontal,
-  Target,
   TrendingUp,
   Wallet,
 } from "lucide-react";
@@ -111,7 +109,7 @@ export function DashboardPage() {
     spendingTrend,
     categoryBreakdown,
     recentTransactions,
-    primaryGoal,
+    monthlyBudgets,
   } = data;
   const preferredCurrency = profile.currencyCode;
   const activeCurrency =
@@ -137,16 +135,6 @@ export function DashboardPage() {
           100,
           Math.round(
             (preferredSummary.todaySpentMinor / profile.dailyLimitMinor) * 100,
-          ),
-        )
-      : 0;
-
-  const goalPct =
-    primaryGoal && primaryGoal.targetMinor > 0
-      ? Math.min(
-          100,
-          Math.round(
-            (primaryGoal.currentMinor / primaryGoal.targetMinor) * 100,
           ),
         )
       : 0;
@@ -312,28 +300,21 @@ export function DashboardPage() {
         <div className="lunar-card lunar-card-interactive rounded-2xl p-5">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-medium">
-              Borrow &amp; Lend ({preferredCurrency})
+              Active Budgets ({preferredCurrency})
             </span>
-            <Handshake className="h-4 w-4 text-violet-300" strokeWidth={1.75} />
+            <Wallet className="h-4 w-4 text-violet-300" strokeWidth={1.75} />
           </div>
           <p className="mt-3 font-mono-num text-2xl font-semibold text-white">
-            {formatMoneyMinor(
-              preferredSummary.totalLentOpenMinor -
-                preferredSummary.totalBorrowedOpenMinor,
-              preferredCurrency,
-            )}
+            {monthlyBudgets.length}
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            Lent{" "}
-            {formatMoneyMinor(
-              preferredSummary.totalLentOpenMinor,
-              preferredCurrency,
-            )}{" "}
-            • Owe{" "}
-            {formatMoneyMinor(
-              preferredSummary.totalBorrowedOpenMinor,
-              preferredCurrency,
-            )}
+            {monthlyBudgets.some((b) => b.status === "exceeded")
+              ? "At least one budget exceeded"
+              : monthlyBudgets.some((b) => b.status === "warning")
+                ? "Approaching monthly budget limit"
+                : monthlyBudgets.length > 0
+                  ? "All budgets on track"
+                  : "Set monthly caps in Budgets"}
           </p>
         </div>
       </section>
@@ -544,53 +525,72 @@ export function DashboardPage() {
           </div>
         </section>
 
-        {/* Primary Savings Goal */}
+        {/* Monthly Budgets & Warnings */}
         <section className="lunar-card rounded-2xl p-5 sm:p-6 lg:col-span-4">
-          <div className="flex items-center gap-2">
-            <Target className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-base font-semibold text-white">
-              Savings Goal
-            </h2>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Wallet className="h-4 w-4 text-violet-300" />
+              <h2 className="text-base font-semibold text-white">
+                Monthly Budgets
+              </h2>
+            </div>
+            <Link
+              to="/budgets"
+              className="text-xs font-medium text-violet-300 hover:text-violet-200"
+            >
+              Manage
+            </Link>
           </div>
 
-          {!primaryGoal ? (
+          {!monthlyBudgets.length ? (
             <div className="mt-4 rounded-xl border border-dashed border-slate-800 p-4">
               <p className="text-sm font-medium text-slate-200">
-                No active savings goal yet
+                No monthly budgets yet
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Goal creation &amp; contribution tracking will be enabled in the
-                upcoming finance modules phase.
+                Set an overall or category budget to track spending progress and
+                early warnings.
               </p>
             </div>
           ) : (
-            <div className="mt-4 space-y-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="truncate text-sm font-medium text-white">
-                  {primaryGoal.title}
-                </p>
-                <span className="font-mono-num text-xs text-emerald-300">
-                  {goalPct}%
-                </span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-slate-800/80">
-                <div
-                  className="h-full rounded-full bg-emerald-400"
-                  style={{ width: `${goalPct}%` }}
-                />
-              </div>
-              <p className="font-mono-num text-xs text-slate-400">
-                {formatMoneyMinor(
-                  primaryGoal.currentMinor,
-                  primaryGoal.currencyCode,
-                )}{" "}
-                saved of{" "}
-                {formatMoneyMinor(
-                  primaryGoal.targetMinor,
-                  primaryGoal.currencyCode,
-                )}
-              </p>
-            </div>
+            <ul className="mt-4 space-y-3.5">
+              {monthlyBudgets.slice(0, 3).map((b) => (
+                <li key={b.id} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="truncate font-medium text-slate-200">
+                      {b.categoryName}
+                    </span>
+                    <span
+                      className={`font-mono-num shrink-0 ${
+                        b.status === "exceeded"
+                          ? "text-rose-300"
+                          : b.status === "warning"
+                            ? "text-amber-300"
+                            : "text-emerald-300"
+                      }`}
+                    >
+                      {b.percentage}% ({b.currencyCode})
+                    </span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-800/80">
+                    <div
+                      className={`h-full rounded-full ${
+                        b.status === "exceeded"
+                          ? "bg-rose-400"
+                          : b.status === "warning"
+                            ? "bg-amber-400"
+                            : "bg-emerald-400"
+                      }`}
+                      style={{ width: `${Math.min(100, b.percentage)}%` }}
+                    />
+                  </div>
+                  <p className="font-mono-num text-[11px] text-slate-400">
+                    {formatMoneyMinor(b.spentMinor, b.currencyCode)} of{" "}
+                    {formatMoneyMinor(b.limitMinor, b.currencyCode)}
+                  </p>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 

@@ -5,10 +5,8 @@ import {
   ArrowLeftRight,
   Bell,
   Check,
-  Handshake,
   LayoutDashboard,
   LogOut,
-  Repeat,
   Settings,
   Wallet,
 } from "lucide-react";
@@ -18,10 +16,9 @@ import { signOut, useSession } from "../../lib/auth-client";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { to: "/transactions", label: "Activity", icon: ArrowLeftRight },
+  { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { to: "/budgets", label: "Budgets", icon: Wallet },
-  { to: "/borrow-lend", label: "Splits", icon: Handshake },
-  { to: "/subscriptions", label: "Recurring", icon: Repeat },
+  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function AppShell() {
@@ -279,7 +276,7 @@ export function AppShell() {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800/90 bg-[#070b18]/95 backdrop-blur-md md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
-        <ul className="grid grid-cols-5">
+        <ul className="grid grid-cols-4">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (

@@ -108,6 +108,23 @@ export interface PrimarySavingsGoal {
   accentColor: string;
 }
 
+export type BudgetStatus = "ok" | "warning" | "exceeded";
+
+export interface BudgetItem {
+  id: string;
+  categoryId: string | null;
+  categoryName: string;
+  categoryColor: string;
+  month: string;
+  currencyCode: CurrencyCode;
+  limitMinor: number;
+  spentMinor: number;
+  remainingMinor: number;
+  percentage: number;
+  alertThresholdPct: number;
+  status: BudgetStatus;
+}
+
 export interface NotificationItem {
   id: string;
   type: NotificationType;
@@ -127,5 +144,6 @@ export interface DashboardOverview {
   categoryBreakdown: CategoryBreakdownItem[];
   recentTransactions: RecentTransactionItem[];
   primaryGoal: PrimarySavingsGoal | null;
+  monthlyBudgets: BudgetItem[];
   unreadNotificationsCount: number;
 }

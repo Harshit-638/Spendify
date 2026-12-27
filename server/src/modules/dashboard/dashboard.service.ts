@@ -16,6 +16,10 @@ import {
   userPreferences,
 } from "../../db/schema/index.js";
 import type { AuthenticatedUser } from "../../middleware/auth.js";
+import {
+  getCurrentMonthYYYYMM,
+  listBudgetsForMonth,
+} from "../budgets/budgets.service.js";
 
 function toIsoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -84,6 +88,7 @@ export async function getDashboardOverview(
     debtRows,
     subRows,
     unreadNotifRow,
+    monthlyBudgets,
   ] = await Promise.all([
     db
       .select({
@@ -239,6 +244,8 @@ export async function getDashboardOverview(
           eq(notifications.isRead, false),
         ),
       ),
+
+    listBudgetsForMonth(authUser.id, getCurrentMonthYYYYMM()),
   ]);
 
   // Keep separate totals per currency — never mix currencies without live FX rates
@@ -405,6 +412,7 @@ export async function getDashboardOverview(
           accentColor: activeGoal.accentColor,
         }
       : null,
+    monthlyBudgets,
     unreadNotificationsCount: Number(unreadNotifRow[0]?.count ?? 0),
   };
 }
