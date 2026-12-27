@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg-midnight: #060914;
+  --bg-navy: #0b1120;
+  --surface-lunar: rgba(15, 23, 42, 0.72);
+  --surface-elevated: rgba(23, 33, 61, 0.78);
+  --border-starlight: rgba(148, 163, 184, 0.14);
+  --border-starlight-strong: rgba(167, 139, 250, 0.34);
+  --accent-violet: #8b5cf6;
+  --accent-blue: #60a5fa;
+  --accent-mint: #34d399;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-midnight);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono-num {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: 2px;
+  }
+}
+
+/* Moonlight card surface */
+.lunar-card {
+  background: linear-gradient(
+    180deg,
+    rgba(19, 28, 54, 0.78) 0%,
+    rgba(11, 17, 34, 0.84) 100%
+  );
+  border: 1px solid var(--border-starlight);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.lunar-card-interactive {
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.lunar-card-interactive:hover {
+  border-color: rgba(167, 139, 250, 0.28);
+}
+
+/* Subtle shooting-star animation (only when motion is allowed) */
+.shooting-star {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shooting-star-1 {
+    animation: shooting-streak 11s ease-in-out 1.5s infinite;
+  }
+  .shooting-star-2 {
+    animation: shooting-streak 14s ease-in-out 7s infinite;
+  }
+  .star-twinkle {
+    animation: gentle-twinkle 6s ease-in-out infinite;
+  }
+}
+
+@keyframes shooting-streak {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-26deg) scaleX(0.4);
+  }
+  3% {
+    opacity: 0.85;
+    transform: translate3d(-60px, 28px, 0) rotate(-26deg) scaleX(1);
+  }
+  12% {
+    opacity: 0;
+    transform: translate3d(-260px, 125px, 0) rotate(-26deg) scaleX(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-260px, 125px, 0) rotate(-26deg) scaleX(0.6);
+  }
+}
+
+@keyframes gentle-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@media (forced-colors: active) {
+  .lunar-card {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+}
