@@ -68,6 +68,7 @@ export function SettingsPage() {
   const queryClient = useQueryClient();
   const { theme, resolvedTheme, setTheme } = useOptionalTheme();
 
+  const fullNameId = useId();
   const currencyId = useId();
   const universityId = useId();
   const monthlyLimitId = useId();
@@ -78,6 +79,7 @@ export function SettingsPage() {
     queryFn: spendifyApi.getMe,
   });
 
+  const [fullName, setFullName] = useState("");
   const [currencyCode, setCurrencyCode] = useState<CurrencyCode>("INR");
   const [universityName, setUniversityName] = useState("");
   const [monthlyLimitMajor, setMonthlyLimitMajor] = useState("0");
@@ -89,6 +91,7 @@ export function SettingsPage() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const applyProfileToForm = useCallback((saved: NonNullable<typeof profile>) => {
+    setFullName(saved.name);
     setCurrencyCode(saved.currencyCode);
     setUniversityName(saved.universityName ?? "");
     setMonthlyLimitMajor(
@@ -144,6 +147,12 @@ export function SettingsPage() {
     setSavedNotice(null);
     setFormError(null);
 
+    const trimmedName = fullName.trim();
+    if (trimmedName.length < 2) {
+      setFormError("Full name must be at least 2 characters.");
+      return;
+    }
+
     const monthlyMinor = parseMajorToMinor(monthlyLimitMajor, currencyCode);
     if (monthlyMinor === null || monthlyMinor < 0) {
       setFormError(
@@ -165,6 +174,7 @@ export function SettingsPage() {
     }
 
     mutation.mutate({
+      name: trimmedName,
       currencyCode,
       universityName: universityName.trim() || null,
       monthlyBudgetLimitMinor: monthlyMinor,
@@ -386,29 +396,21 @@ export function SettingsPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label
-              htmlFor={currencyId}
+              htmlFor={fullNameId}
               className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
             >
-              Preferred Currency
+              Full Name
             </label>
-            <select
-              id={currencyId}
-              value={currencyCode}
-              onChange={(e) =>
-                handleCurrencyChange(e.target.value as CurrencyCode)
-              }
+            <input
+              id={fullNameId}
+              type="text"
+              required
+              minLength={2}
+              maxLength={80}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
               className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
-            >
-              {CURRENCY_LIST.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.name} ({item.code} • {item.symbol})
-                </option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs text-[var(--text-muted)]">
-              Selected: {selectedMeta.name} ({selectedMeta.code},{" "}
-              {selectedMeta.symbol}) • {selectedMeta.decimals} decimal places
-            </p>
+            />
           </div>
 
           <div>
@@ -428,6 +430,33 @@ export function SettingsPage() {
               className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
             />
           </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor={currencyId}
+            className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]"
+          >
+            Preferred Currency
+          </label>
+          <select
+            id={currencyId}
+            value={currencyCode}
+            onChange={(e) =>
+              handleCurrencyChange(e.target.value as CurrencyCode)
+            }
+            className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
+          >
+            {CURRENCY_LIST.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.name} ({item.code} • {item.symbol})
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-xs text-[var(--text-muted)]">
+            Selected: {selectedMeta.name} ({selectedMeta.code},{" "}
+            {selectedMeta.symbol}) • {selectedMeta.decimals} decimal places
+          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

@@ -55,6 +55,7 @@ export const registerSchema = z.object({
 });
 
 export const updateUserProfileSchema = z.object({
+  name: z.string().trim().min(2, "Enter your full name").max(80).optional(),
   currencyCode: currencyCodeSchema.optional(),
   monthlyBudgetLimitMinor: z.number().int().min(0).max(1_000_000_000).optional(),
   dailyLimitMinor: z.number().int().min(0).max(100_000_000).optional(),

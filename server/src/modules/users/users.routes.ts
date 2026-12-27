@@ -2,7 +2,7 @@ import { Router } from "express";
 import { eq } from "drizzle-orm";
 import { updateUserProfileSchema, type CurrencyCode } from "@spendify/shared";
 import { db } from "../../config/db.js";
-import { userPreferences } from "../../db/schema/index.js";
+import { user, userPreferences } from "../../db/schema/index.js";
 import { requireAuth, type AuthenticatedUser } from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
 
@@ -33,10 +33,11 @@ interface PreferenceRow {
 function buildUserProfileResponse(
   authUser: AuthenticatedUser,
   prefs?: PreferenceRow,
+  nameOverride?: string,
 ) {
   return {
     id: authUser.id,
-    name: authUser.name,
+    name: nameOverride ?? authUser.name,
     email: authUser.email,
     image: authUser.image,
     emailVerified: authUser.emailVerified,
@@ -81,7 +82,8 @@ usersRouter.patch(
       const authUser = req.authUser!;
       await ensureUserPreferences(authUser.id);
 
-      const updates = req.body as {
+      const { name, ...prefUpdates } = req.body as {
+        name?: string;
         currencyCode?: CurrencyCode;
         monthlyBudgetLimitMinor?: number;
         dailyLimitMinor?: number;
@@ -91,16 +93,31 @@ usersRouter.patch(
         notifyGoalMilestones?: boolean;
       };
 
-      const [updated] = await db
-        .update(userPreferences)
-        .set({
-          ...updates,
-          updatedAt: new Date(),
-        })
-        .where(eq(userPreferences.userId, authUser.id))
-        .returning(PREFERENCE_COLUMNS);
+      let nextName = authUser.name;
+      if (name !== undefined) {
+        const [updatedUser] = await db
+          .update(user)
+          .set({ name: name.trim(), updatedAt: new Date() })
+          .where(eq(user.id, authUser.id))
+          .returning({ name: user.name });
+        if (updatedUser) {
+          nextName = updatedUser.name;
+        }
+      }
 
-      res.json(buildUserProfileResponse(authUser, updated));
+      const hasPrefUpdates = Object.keys(prefUpdates).length > 0;
+      const [updated] = hasPrefUpdates
+        ? await db
+            .update(userPreferences)
+            .set({
+              ...prefUpdates,
+              updatedAt: new Date(),
+            })
+            .where(eq(userPreferences.userId, authUser.id))
+            .returning(PREFERENCE_COLUMNS)
+        : [await ensureUserPreferences(authUser.id)];
+
+      res.json(buildUserProfileResponse(authUser, updated, nextName));
     } catch (error) {
       next(error);
     }
