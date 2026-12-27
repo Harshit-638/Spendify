@@ -314,6 +314,7 @@ export function DashboardPage() {
     preferredSummary,
     hasMixedCurrencies,
     spendingTrend,
+    dailyTrend = [],
     categoryBreakdown,
     recentTransactions,
     primaryGoal,
@@ -328,15 +329,33 @@ export function DashboardPage() {
   const activeTrendPoints = spendingTrend.filter(
     (p) => p.currencyCode === activeCurrency,
   );
-  const slicedTrendPoints =
-    trendRange === "1M"
-      ? activeTrendPoints.slice(-1)
-      : trendRange === "3M"
-        ? activeTrendPoints.slice(-3)
-        : activeTrendPoints;
+  const activeDailyPoints = dailyTrend.filter(
+    (p) => p.currencyCode === activeCurrency,
+  );
 
-  const hasTrendActivity = slicedTrendPoints.some(
-    (p) => p.incomeMinor > 0 || p.expenseMinor > 0,
+  const chartData =
+    trendRange === "1M" && activeDailyPoints.length > 0
+      ? activeDailyPoints.map((point) => {
+          const [, , dayNum] = point.day.split("-");
+          return {
+            label: String(Number(dayNum)),
+            income: point.incomeMinor / activeCurrencyMeta.minorFactor,
+            expense: point.expenseMinor / activeCurrencyMeta.minorFactor,
+          };
+        })
+      : (trendRange === "3M"
+          ? activeTrendPoints.slice(-3)
+          : trendRange === "1M"
+            ? activeTrendPoints.slice(-1)
+            : activeTrendPoints
+        ).map((point) => ({
+          label: formatShortMonth(point.month),
+          income: point.incomeMinor / activeCurrencyMeta.minorFactor,
+          expense: point.expenseMinor / activeCurrencyMeta.minorFactor,
+        }));
+
+  const hasTrendActivity = chartData.some(
+    (p) => p.income > 0 || p.expense > 0,
   );
 
   const activeCategories = categoryBreakdown.filter(
@@ -346,12 +365,6 @@ export function DashboardPage() {
     (sum, cat) => sum + cat.totalMinor,
     0,
   );
-
-  const chartData = slicedTrendPoints.map((point) => ({
-    label: formatShortMonth(point.month),
-    income: point.incomeMinor / activeCurrencyMeta.minorFactor,
-    expense: point.expenseMinor / activeCurrencyMeta.minorFactor,
-  }));
 
   // Real month-over-month trends for summary sparklines & deltas (no fake metrics)
   const preferredTrend = spendingTrend.filter(

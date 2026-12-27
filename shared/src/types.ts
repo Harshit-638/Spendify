@@ -158,6 +158,13 @@ export interface SpendingTrendPoint {
   expenseMinor: number;
 }
 
+export interface DailyTrendPoint {
+  day: string;
+  currencyCode: CurrencyCode;
+  incomeMinor: number;
+  expenseMinor: number;
+}
+
 export interface CategoryBreakdownItem {
   categoryId: string | null;
   name: string;
@@ -230,6 +237,7 @@ export interface DashboardOverview {
   hasMixedCurrencies: boolean;
   exchangeRateConfigured: boolean;
   spendingTrend: SpendingTrendPoint[];
+  dailyTrend?: DailyTrendPoint[];
   categoryBreakdown: CategoryBreakdownItem[];
   recentTransactions: RecentTransactionItem[];
   primaryGoal: PrimarySavingsGoal | null;

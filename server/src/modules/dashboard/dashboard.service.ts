@@ -2,6 +2,7 @@ import { and, desc, eq, gte, ne, sql } from "drizzle-orm";
 import type {
   CurrencyCode,
   CurrencySummary,
+  DailyTrendPoint,
   DashboardOverview,
   SpendingTrendPoint,
 } from "@spendify/shared";
@@ -84,6 +85,7 @@ export async function getDashboardOverview(
     monthlyTotals,
     todaySpendRows,
     trendRows,
+    dailyRows,
     categoryRows,
     recentTxRows,
     goalRows,
@@ -142,6 +144,27 @@ export async function getDashboardOverview(
         transactions.currencyCode,
       )
       .orderBy(sql`DATE_TRUNC('month', ${transactions.occurredOn}::date)`),
+
+    db
+      .select({
+        day: transactions.occurredOn,
+        type: transactions.type,
+        currencyCode: transactions.currencyCode,
+        total: sql<string>`COALESCE(SUM(${transactions.amountMinor}), 0)`,
+      })
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.userId, authUser.id),
+          gte(transactions.occurredOn, monthStartIso),
+        ),
+      )
+      .groupBy(
+        transactions.occurredOn,
+        transactions.type,
+        transactions.currencyCode,
+      )
+      .orderBy(transactions.occurredOn),
 
     db
       .select({
@@ -351,6 +374,42 @@ export async function getDashboardOverview(
   }
   const spendingTrend = Array.from(trendLookup.values());
 
+  // Build daily points across the current month so the 1M chart shows a real trend line
+  const daysInWindow: string[] = [];
+  const cursor = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+  );
+  const todayUtc = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  while (cursor <= todayUtc) {
+    daysInWindow.push(toIsoDate(cursor));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  if (daysInWindow.length < 2) {
+    const prevDay = new Date(todayUtc.getTime() - 86_400_000);
+    daysInWindow.unshift(toIsoDate(prevDay));
+  }
+
+  const dailyLookup = new Map<string, DailyTrendPoint>();
+  for (const code of activeCurrencies) {
+    for (const day of daysInWindow) {
+      dailyLookup.set(`${code}:${day}`, {
+        day,
+        currencyCode: code,
+        incomeMinor: 0,
+        expenseMinor: 0,
+      });
+    }
+  }
+  for (const row of dailyRows) {
+    const entry = dailyLookup.get(`${row.currencyCode}:${row.day}`);
+    if (!entry) continue;
+    if (row.type === "income") entry.incomeMinor = Number(row.total);
+    if (row.type === "expense") entry.expenseMinor = Number(row.total);
+  }
+  const dailyTrend = Array.from(dailyLookup.values());
+
   const categoryBreakdown = categoryRows.map((row) => {
     const code = row.currencyCode as CurrencyCode;
     const totalMinor = Number(row.total);
@@ -393,6 +452,7 @@ export async function getDashboardOverview(
     hasMixedCurrencies: activeCurrencies.size > 1,
     exchangeRateConfigured: false,
     spendingTrend,
+    dailyTrend,
     categoryBreakdown,
     recentTransactions: recentTxRows.map((tx) => ({
       id: tx.id,
