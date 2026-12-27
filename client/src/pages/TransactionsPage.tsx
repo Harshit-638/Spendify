@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronLeft,
   ChevronRight,
+  Download,
   Pencil,
   Plus,
   RotateCcw,
@@ -19,6 +20,7 @@ import {
 } from "@spendify/shared";
 import { TransactionModal } from "../components/transactions/TransactionModal";
 import { spendifyApi } from "../lib/api";
+import { downloadCsvFile, transactionsToCsv } from "../lib/csv";
 import { formatDisplayDate } from "../lib/format";
 
 const CATEGORY_COLOR_SWATCHES = [
@@ -172,6 +174,20 @@ export function TransactionsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={!transactions.length}
+            onClick={() => {
+              const csv = transactionsToCsv(transactions);
+              const dateTag = new Date().toISOString().slice(0, 10);
+              downloadCsvFile(`spendify-transactions-${dateTag}.csv`, csv);
+            }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:text-white disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5 text-slate-300" />
+            <span>Export CSV</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setCategoriesOpen((prev) => !prev)}
