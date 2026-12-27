@@ -6,6 +6,7 @@ import {
   CURRENCY_META,
   createTransactionSchema,
   formatMinorToInputString,
+  formatMoneyMinor,
   parseMajorToMinor,
   type CurrencyCode,
   type PaymentMethod,
@@ -48,6 +49,9 @@ export function TransactionModal({
   const noteId = useId();
 
   const todayIso = new Date().toISOString().slice(0, 10);
+  const yesterdayIso = new Date(Date.now() - 86_400_000)
+    .toISOString()
+    .slice(0, 10);
 
   const [type, setType] = useState<TransactionType>(initialType);
   const [title, setTitle] = useState("");
@@ -171,6 +175,7 @@ export function TransactionModal({
   if (!isOpen) return null;
 
   const currencyMeta = CURRENCY_META[currencyCode];
+  const parsedAmountPreview = parseMajorToMinor(amountText, currencyCode);
 
   return (
     <div
@@ -285,6 +290,12 @@ export function TransactionModal({
                 placeholder={currencyMeta.decimals === 0 ? "500" : "250.00"}
                 className="min-h-12 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
               />
+              {parsedAmountPreview !== null && parsedAmountPreview > 0 ? (
+                <p className="mt-1 font-mono-num text-[11px] text-emerald-300">
+                  Formatted:{" "}
+                  {formatMoneyMinor(parsedAmountPreview, currencyCode)}
+                </p>
+              ) : null}
             </div>
 
             <div>
@@ -359,12 +370,38 @@ export function TransactionModal({
           </div>
 
           <div>
-            <label
-              htmlFor={dateId}
-              className="mb-1.5 block text-sm font-medium text-slate-200"
-            >
-              Date
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label
+                htmlFor={dateId}
+                className="block text-sm font-medium text-slate-200"
+              >
+                Date
+              </label>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setOccurredOn(todayIso)}
+                  className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                    occurredOn === todayIso
+                      ? "bg-violet-500/25 text-violet-200"
+                      : "bg-slate-800/80 text-slate-300 hover:text-white"
+                  }`}
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOccurredOn(yesterdayIso)}
+                  className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                    occurredOn === yesterdayIso
+                      ? "bg-violet-500/25 text-violet-200"
+                      : "bg-slate-800/80 text-slate-300 hover:text-white"
+                  }`}
+                >
+                  Yesterday
+                </button>
+              </div>
+            </div>
             <input
               id={dateId}
               type="date"
@@ -376,12 +413,17 @@ export function TransactionModal({
           </div>
 
           <div>
-            <label
-              htmlFor={noteId}
-              className="mb-1.5 block text-sm font-medium text-slate-200"
-            >
-              Note (optional)
-            </label>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label
+                htmlFor={noteId}
+                className="block text-sm font-medium text-slate-200"
+              >
+                Note (optional)
+              </label>
+              <span className="font-mono-num text-[11px] text-slate-400">
+                {note.length}/500
+              </span>
+            </div>
             <textarea
               id={noteId}
               rows={2}
