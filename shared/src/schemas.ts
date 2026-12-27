@@ -37,6 +37,8 @@ export const notificationTypeSchema = z.enum([
 ]);
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 
+const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address").max(255),
   password: z.string().min(8, "Password must be at least 8 characters").max(128),
@@ -61,6 +63,54 @@ export const updateUserProfileSchema = z.object({
   notifyGoalMilestones: z.boolean().optional(),
 });
 export type UpdateUserProfileInput = z.infer<typeof updateUserProfileSchema>;
+
+export const createCategorySchema = z.object({
+  name: z.string().trim().min(1, "Enter a category name").max(50),
+  type: transactionTypeSchema,
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "Color must be a 6-digit hex code")
+    .default("#8B5CF6"),
+  icon: z.string().trim().min(1).max(32).default("tag"),
+});
+export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
+
+export const createTransactionSchema = z.object({
+  title: z.string().trim().min(1, "Enter a description").max(120),
+  type: transactionTypeSchema,
+  currencyCode: currencyCodeSchema,
+  amountMinor: z
+    .number()
+    .int("Amount must be a whole minor-unit integer")
+    .positive("Amount must be greater than zero")
+    .max(1_000_000_000, "Amount exceeds maximum allowed limit"),
+  categoryId: z.string().uuid("Invalid category").nullable().optional(),
+  paymentMethod: paymentMethodSchema.default("upi"),
+  occurredOn: z
+    .string()
+    .regex(isoDateRegex, "Date must be in YYYY-MM-DD format"),
+  note: z.string().trim().max(500).nullable().optional(),
+});
+export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
+
+export const updateTransactionSchema = createTransactionSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update.",
+  });
+export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
+
+export const transactionListQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  type: transactionTypeSchema.optional(),
+  categoryId: z.string().uuid().optional(),
+  currencyCode: currencyCodeSchema.optional(),
+  from: z.string().regex(isoDateRegex).optional(),
+  to: z.string().regex(isoDateRegex).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+export type TransactionListQuery = z.infer<typeof transactionListQuerySchema>;
 
 export const notificationListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(15),

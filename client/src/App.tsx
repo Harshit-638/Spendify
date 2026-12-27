@@ -11,6 +11,7 @@ import { AuthPage } from "./pages/AuthPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { TransactionsPage } from "./pages/TransactionsPage";
 
 export function App() {
   return (
@@ -26,16 +27,7 @@ export function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
               <Route path="/dashboard" element={<DashboardPage />} />
-              <Route
-                path="/transactions"
-                element={
-                  <ModulePlaceholderPage
-                    title="Expenses & Income Activity"
-                    description="Full transaction logging, category filtering, search, and CSV export will be activated in the next development phase."
-                    tablesReady={["transactions", "categories"]}
-                  />
-                }
-              />
+              <Route path="/transactions" element={<TransactionsPage />} />
               <Route
                 path="/budgets"
                 element={

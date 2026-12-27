@@ -17,6 +17,7 @@ import {
   Globe2,
   Handshake,
   PieChart,
+  Plus,
   RefreshCw,
   SlidersHorizontal,
   Target,
@@ -28,6 +29,7 @@ import {
   formatMoneyMinor,
   type CurrencyCode,
 } from "@spendify/shared";
+import { TransactionModal } from "../components/transactions/TransactionModal";
 import { spendifyApi } from "../lib/api";
 import { useSession } from "../lib/auth-client";
 
@@ -50,6 +52,7 @@ export function DashboardPage() {
 
   const [selectedChartCurrency, setSelectedChartCurrency] =
     useState<CurrencyCode | null>(null);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
 
   useEffect(() => {
     if (data?.profile.currencyCode) {
@@ -182,11 +185,19 @@ export function DashboardPage() {
           </button>
           <Link
             to="/settings"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-violet-500"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:text-white"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Limits &amp; Currency</span>
           </Link>
+          <button
+            type="button"
+            onClick={() => setQuickAddOpen(true)}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-violet-500"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Transaction</span>
+          </button>
         </div>
       </div>
 
@@ -415,8 +426,8 @@ export function DashboardPage() {
             {!hasTrendActivity ? (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <div className="rounded-2xl border border-slate-700/70 bg-[#060914]/85 px-4 py-2.5 text-center text-xs text-slate-300 backdrop-blur">
-                  No recorded {activeCurrency} cashflow yet. Transactions added in
-                  Phase 2 will plot here automatically.
+                  No recorded {activeCurrency} cashflow yet. Add an income or
+                  expense transaction to plot your cashflow here.
                 </div>
               </div>
             ) : null}
@@ -589,9 +600,12 @@ export function DashboardPage() {
             <h2 className="text-base font-semibold text-white">
               Recent Transactions
             </h2>
-            <span className="font-mono-num text-xs text-slate-400">
-              {recentTransactions.length} shown
-            </span>
+            <Link
+              to="/transactions"
+              className="text-xs font-medium text-violet-300 hover:text-violet-200"
+            >
+              View all
+            </Link>
           </div>
 
           {!recentTransactions.length ? (
@@ -636,6 +650,12 @@ export function DashboardPage() {
           )}
         </section>
       </div>
+
+      <TransactionModal
+        isOpen={quickAddOpen}
+        onClose={() => setQuickAddOpen(false)}
+        defaultCurrency={preferredCurrency}
+      />
     </div>
   );
 }

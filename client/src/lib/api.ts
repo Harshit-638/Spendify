@@ -1,7 +1,14 @@
 import type {
   AuthCapabilities,
+  CategoryItem,
+  CreateCategoryInput,
+  CreateTransactionInput,
   DashboardOverview,
   NotificationItem,
+  TransactionItem,
+  TransactionListQuery,
+  TransactionListResponse,
+  UpdateTransactionInput,
   UpdateUserProfileInput,
   UserProfile,
 } from "@spendify/shared";
@@ -46,6 +53,17 @@ async function apiRequest<T>(
   return payload as T;
 }
 
+function buildQueryString(params: Record<string, string | number | undefined>) {
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      searchParams.set(key, String(value));
+    }
+  }
+  const qs = searchParams.toString();
+  return qs ? `?${qs}` : "";
+}
+
 export const spendifyApi = {
   getAuthCapabilities: () => apiRequest<AuthCapabilities>("/api/config/auth"),
   getMe: () => apiRequest<UserProfile>("/api/users/me"),
@@ -56,6 +74,44 @@ export const spendifyApi = {
     }),
   getDashboardOverview: () =>
     apiRequest<DashboardOverview>("/api/dashboard/overview"),
+  getCategories: () =>
+    apiRequest<{ items: CategoryItem[] }>("/api/categories"),
+  createCategory: (input: CreateCategoryInput) =>
+    apiRequest<CategoryItem>("/api/categories", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  deleteCategory: (id: string) =>
+    apiRequest<{ ok: boolean; id: string }>(`/api/categories/${id}`, {
+      method: "DELETE",
+    }),
+  getTransactions: (query: Partial<TransactionListQuery> = {}) =>
+    apiRequest<TransactionListResponse>(
+      `/api/transactions${buildQueryString({
+        search: query.search,
+        type: query.type,
+        categoryId: query.categoryId,
+        currencyCode: query.currencyCode,
+        from: query.from,
+        to: query.to,
+        page: query.page,
+        limit: query.limit,
+      })}`,
+    ),
+  createTransaction: (input: CreateTransactionInput) =>
+    apiRequest<TransactionItem>("/api/transactions", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  updateTransaction: (id: string, input: UpdateTransactionInput) =>
+    apiRequest<TransactionItem>(`/api/transactions/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  deleteTransaction: (id: string) =>
+    apiRequest<{ ok: boolean; id: string }>(`/api/transactions/${id}`, {
+      method: "DELETE",
+    }),
   getNotifications: (limit = 15) =>
     apiRequest<{ items: NotificationItem[] }>(
       `/api/notifications?limit=${limit}`,

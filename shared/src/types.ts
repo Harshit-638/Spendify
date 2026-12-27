@@ -1,5 +1,9 @@
 import type { CurrencyCode } from "./currency.js";
-import type { NotificationType, TransactionType } from "./schemas.js";
+import type {
+  NotificationType,
+  PaymentMethod,
+  TransactionType,
+} from "./schemas.js";
 
 export interface AuthCapabilities {
   googleEnabled: boolean;
@@ -19,6 +23,38 @@ export interface UserProfile {
   notifyBudgetAlerts: boolean;
   notifyDebtReminders: boolean;
   notifyGoalMilestones: boolean;
+}
+
+export interface CategoryItem {
+  id: string;
+  name: string;
+  type: TransactionType;
+  icon: string;
+  color: string;
+  isDefault: boolean;
+}
+
+export interface TransactionItem {
+  id: string;
+  title: string;
+  type: TransactionType;
+  currencyCode: CurrencyCode;
+  amountMinor: number;
+  categoryId: string | null;
+  categoryName: string | null;
+  categoryColor: string | null;
+  paymentMethod: PaymentMethod;
+  occurredOn: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface TransactionListResponse {
+  items: TransactionItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 export interface CurrencySummary {
@@ -83,9 +119,7 @@ export interface NotificationItem {
 
 export interface DashboardOverview {
   profile: UserProfile;
-  /** Separate totals per ISO 4217 currency so distinct currencies are never summed together. */
   currencySummaries: CurrencySummary[];
-  /** Totals for the user's currently preferred currency (from currencySummaries or zeroed). */
   preferredSummary: CurrencySummary;
   hasMixedCurrencies: boolean;
   exchangeRateConfigured: boolean;
