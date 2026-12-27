@@ -27,8 +27,8 @@
 | `DATABASE_URL` | Yes | Neon pooled (`-pooler`) PostgreSQL connection string for runtime queries |
 | `DATABASE_URL_UNPOOLED` | Migrations | Neon direct PostgreSQL connection string for `drizzle-kit` migrations |
 | `BETTER_AUTH_SECRET` | Yes | 32+ character random secret for signing sessions |
-| `BETTER_AUTH_URL` | Prod/Dev | Public API base URL (defaults to `RENDER_EXTERNAL_URL` on Render or `http://localhost:4000`) |
-| `CLIENT_ORIGIN` | Prod/Dev | Allowed frontend origin for CORS & trusted origins (defaults to `RENDER_EXTERNAL_URL` or `http://localhost:5173`) |
+| `BETTER_AUTH_URL` | Prod/Dev | Public API base URL (e.g. `https://spendify.vercel.app` in production or `http://localhost:4000` locally) |
+| `CLIENT_ORIGIN` | Prod/Dev | Allowed frontend origin for CORS & trusted origins (e.g. `https://spendify.vercel.app` or `http://localhost:5173`) |
 | `PORT` | No | Express server port (defaults to `4000`) |
 | `NODE_ENV` | No | `development`, `test`, or `production` |
 | `GOOGLE_CLIENT_ID` | Optional | Google Cloud OAuth 2.0 client ID |
@@ -72,17 +72,30 @@
 - `GET /api/dashboard/overview` — Multi-currency summary, 6-month trend, category breakdown, primary goal, and active budgets
 - `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `POST /api/notifications/read-all` — Persistent budget & system notifications
 
-## Production Build & Single-Service Deployment (Render Free Tier)
+## Vercel-Only Production Deployment (Hobby / Free Tier)
 
-Spendify runs as a single Node.js service in production: Express serves `/api/*` and the compiled React SPA (`client/dist`) with SPA route fallback.
+Spendify runs on a single Vercel project using [vercel.json](./vercel.json):
+- **Frontend**: Static Vite React bundle (`client/dist`) served via Vercel CDN with SPA fallback (`/(.*) -> /index.html`).
+- **Backend**: Single Vercel Node.js Function ([api/index.mjs](./api/index.mjs)) hosting the Express app and Better Auth (`/api/(.*) -> /api`) in region `sin1` (Singapore, closest to Neon `ap-southeast-1`).
+- **Database**: Existing Neon PostgreSQL Free Tier (`DATABASE_URL` pooled for runtime queries).
 
-1. Push the repository to GitHub (`main` branch).
-2. In Render (`https://dashboard.render.com`), choose **New → Blueprint** (uses `render.yaml`) or **New → Web Service** (Free plan):
-   - **Build Command**: `npm install && npm run build`
-   - **Start Command**: `npm start`
-   - **Health Check Path**: `/api/health`
-3. Configure environment variables in Render (`NODE_ENV=production`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, and optional `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`).
-4. Ensure migrations (`npm run db:migrate`) and initial category seeding (`npm run db:seed`) have been run against your Neon database.
+1. Push the latest `main` branch to GitHub.
+2. In Vercel (`https://vercel.com/new`), import `Harshit-638/Spendify`:
+   - **Root Directory**: `.` (project root)
+   - **Framework Preset**: `Vite` (configured in `vercel.json`)
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `client/dist`
+3. Add Vercel Environment Variables (Server-side only — never prefix secrets with `VITE_`):
+   - `NODE_ENV=production`
+   - `DATABASE_URL=<Neon pooled -pooler URL>`
+   - `DATABASE_URL_UNPOOLED=<Neon direct URL>`
+   - `BETTER_AUTH_SECRET=<32+ char secret>`
+   - `BETTER_AUTH_URL=https://spendify.vercel.app`
+   - `CLIENT_ORIGIN=https://spendify.vercel.app`
+   - *(Optional Google OAuth)* `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Authorized redirect URI: `https://spendify.vercel.app/api/auth/callback/google`)
+   - Leave `VITE_API_URL` unset so all API calls stay same-origin (`/api/*`).
+4. Ensure migrations (`npm run db:migrate`) and seeded student categories (`npm run db:seed`) have been run against Neon.
+5. After verifying the live deployment at `https://spendify.vercel.app`, obsolete Render configuration (`render.yaml`) can be deleted if no longer needed.
 
 ## Scripts
 
@@ -96,5 +109,3 @@ Spendify runs as a single Node.js service in production: Express serves `/api/*`
 - `npm run db:migrate` — Apply Drizzle migrations using `DATABASE_URL_UNPOOLED`
 - `npm run db:seed` — Seed default student categories
 - `npm run admin:promote --workspace=@spendify/server -- --email=<email>` — Controlled one-time admin promotion script
-
-See [VIVA_GUIDE.md](./VIVA_GUIDE.md) for complete architecture notes, viva Q&A, coding walkthroughs, and a 5-minute demonstration script.

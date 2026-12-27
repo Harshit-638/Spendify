@@ -91,9 +91,10 @@ export function createApp() {
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/notifications", notificationsRouter);
 
-  // In production, serve the compiled React SPA from the same Express service
+  // When running standalone Node in production, serve the React SPA from Express
+  // (On Vercel, client/dist is served directly by CDN and vercel.json handles rewrites)
   const clientIndexHtml = path.join(clientDistDir, "index.html");
-  if (env.NODE_ENV === "production" && fs.existsSync(clientIndexHtml)) {
+  if (!env.isVercel && env.NODE_ENV === "production" && fs.existsSync(clientIndexHtml)) {
     app.use(express.static(clientDistDir));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) {

@@ -44,6 +44,9 @@ export const auth = betterAuth({
     },
   },
   advanced: {
+    ipAddress: {
+      ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"],
+    },
     useSecureCookies:
       env.NODE_ENV === "production" && env.BETTER_AUTH_URL.startsWith("https://"),
   },

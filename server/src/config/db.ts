@@ -3,11 +3,11 @@ import { Pool } from "pg";
 import { env } from "./env.js";
 import * as schema from "../db/schema/index.js";
 
-// Use Neon's pooled connection string for runtime Express traffic
+// Use Neon's pooled connection string for runtime Express / Vercel Function traffic
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
-  max: 8,
-  idleTimeoutMillis: 20_000,
+  max: env.isVercel ? 3 : 8,
+  idleTimeoutMillis: env.isVercel ? 10_000 : 20_000,
   connectionTimeoutMillis: 10_000,
 });
 

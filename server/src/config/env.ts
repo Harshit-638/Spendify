@@ -16,7 +16,17 @@ for (const envPath of [
   dotenv.config({ path: envPath, override: false });
 }
 
-const renderUrl = process.env.RENDER_EXTERNAL_URL?.trim();
+const vercelProdOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+  : "";
+const vercelDeployOrigin = process.env.VERCEL_URL?.trim()
+  ? `https://${process.env.VERCEL_URL.trim()}`
+  : "";
+const vercelBranchOrigin = process.env.VERCEL_BRANCH_URL?.trim()
+  ? `https://${process.env.VERCEL_BRANCH_URL.trim()}`
+  : "";
+const defaultPublicOrigin =
+  vercelProdOrigin || vercelDeployOrigin || "http://localhost:4000";
 
 const envSchema = z.object({
   NODE_ENV: z
@@ -26,16 +36,13 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z
     .string()
     .url()
-    .default(renderUrl || "http://localhost:5173"),
+    .default(vercelProdOrigin || vercelDeployOrigin || "http://localhost:5173"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   DATABASE_URL_UNPOOLED: z.string().min(1).optional(),
   BETTER_AUTH_SECRET: z
     .string()
     .min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
-  BETTER_AUTH_URL: z
-    .string()
-    .url()
-    .default(renderUrl || "http://localhost:4000"),
+  BETTER_AUTH_URL: z.string().url().default(defaultPublicOrigin),
   GOOGLE_CLIENT_ID: z.string().optional().default(""),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
 });
@@ -56,7 +63,9 @@ const allowedOrigins = Array.from(
   new Set([
     parsed.data.CLIENT_ORIGIN,
     parsed.data.BETTER_AUTH_URL,
-    ...(renderUrl ? [renderUrl] : []),
+    ...(vercelProdOrigin ? [vercelProdOrigin] : []),
+    ...(vercelDeployOrigin ? [vercelDeployOrigin] : []),
+    ...(vercelBranchOrigin ? [vercelBranchOrigin] : []),
     ...(parsed.data.NODE_ENV !== "production" || isLocalAuthUrl
       ? [
           "http://localhost:5173",
@@ -70,6 +79,7 @@ const allowedOrigins = Array.from(
 
 export const env = {
   ...parsed.data,
+  isVercel: Boolean(process.env.VERCEL),
   allowedOrigins,
   googleOAuthEnabled: Boolean(
     parsed.data.GOOGLE_CLIENT_ID.trim() &&
