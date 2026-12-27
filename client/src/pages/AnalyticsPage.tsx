@@ -148,10 +148,10 @@ export function AnalyticsPage() {
       </div>
 
       {/* Key Metrics */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lunar-card rounded-2xl p-5">
           <p className="text-xs font-medium text-[var(--text-muted)]">
-            This Month&apos;s Income ({activeCurrency})
+            Total Income ({activeCurrency})
           </p>
           <p className="mt-2 font-mono-num text-2xl font-semibold text-[var(--positive)]">
             {formatMoneyMinor(activeSummary.monthlyIncomeMinor, activeCurrency)}
@@ -159,10 +159,26 @@ export function AnalyticsPage() {
         </div>
         <div className="lunar-card rounded-2xl p-5">
           <p className="text-xs font-medium text-[var(--text-muted)]">
-            This Month&apos;s Expenses ({activeCurrency})
+            Total Expenses ({activeCurrency})
           </p>
-          <p className="mt-2 font-mono-num text-2xl font-semibold text-[var(--text-primary)]">
+          <p className="mt-2 font-mono-num text-2xl font-semibold text-[var(--negative)]">
             {formatMoneyMinor(activeSummary.monthlyExpenseMinor, activeCurrency)}
+          </p>
+        </div>
+        <div className="lunar-card rounded-2xl p-5">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            Net Amount ({activeCurrency})
+          </p>
+          <p
+            className="mt-2 font-mono-num text-2xl font-semibold"
+            style={{
+              color:
+                activeSummary.netBalanceMinor >= 0
+                  ? "var(--text-primary)"
+                  : "var(--negative)",
+            }}
+          >
+            {formatMoneyMinor(activeSummary.netBalanceMinor, activeCurrency)}
           </p>
         </div>
         <div className="lunar-card rounded-2xl p-5">
@@ -204,7 +220,7 @@ export function AnalyticsPage() {
               <span className="inline-flex items-center gap-1.5">
                 <span
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: "var(--accent-primary)" }}
+                  style={{ backgroundColor: "var(--accent-secondary)" }}
                 />
                 Expenses
               </span>
@@ -274,7 +290,7 @@ export function AnalyticsPage() {
                   <Bar
                     dataKey="expense"
                     name="Expenses"
-                    fill="var(--accent-primary)"
+                    fill="var(--accent-secondary)"
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
@@ -446,6 +462,73 @@ export function AnalyticsPage() {
                 </p>
               </div>
             ))}
+          </div>
+        )}
+      </section>
+
+      {/* Savings Progress Summary */}
+      <section className="lunar-card rounded-2xl p-5 sm:p-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Savings Progress ({activeCurrency})
+          </h2>
+          <Link
+            to="/goals"
+            className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+          >
+            Manage goals
+          </Link>
+        </div>
+
+        {activeSummary.totalSavingsTargetMinor <= 0 ? (
+          <p className="text-xs text-[var(--text-muted)]">
+            No {activeCurrency} savings goals set yet. Create a savings goal to
+            track deposits toward your targets.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <span className="font-mono-num font-semibold text-[var(--text-primary)]">
+                {formatMoneyMinor(activeSummary.totalSavedMinor, activeCurrency)}
+                <span className="ml-1.5 text-xs font-normal text-[var(--text-muted)]">
+                  of{" "}
+                  {formatMoneyMinor(
+                    activeSummary.totalSavingsTargetMinor,
+                    activeCurrency,
+                  )}
+                </span>
+              </span>
+              <span className="font-mono-num text-xs font-semibold text-[var(--positive)]">
+                {Math.min(
+                  100,
+                  Math.round(
+                    (activeSummary.totalSavedMinor /
+                      activeSummary.totalSavingsTargetMinor) *
+                      100,
+                  ),
+                )}
+                %
+              </span>
+            </div>
+            <div
+              className="h-2.5 overflow-hidden rounded-full"
+              style={{ backgroundColor: "var(--surface-elevated)" }}
+            >
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.round(
+                      (activeSummary.totalSavedMinor /
+                        activeSummary.totalSavingsTargetMinor) *
+                        100,
+                    ),
+                  )}%`,
+                  backgroundColor: "var(--positive)",
+                }}
+              />
+            </div>
           </div>
         )}
       </section>

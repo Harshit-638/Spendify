@@ -111,18 +111,7 @@ export function TransactionsPage() {
   const preferredCurrency = me?.currencyCode ?? "INR";
   const categories = categoriesData?.items ?? [];
   const transactions = txData?.items ?? [];
-
-  const pageCurrencyTotals = transactions.reduce<
-    Record<string, { incomeMinor: number; expenseMinor: number }>
-  >((acc, tx) => {
-    const bucket = (acc[tx.currencyCode] ??= {
-      incomeMinor: 0,
-      expenseMinor: 0,
-    });
-    if (tx.type === "income") bucket.incomeMinor += tx.amountMinor;
-    else bucket.expenseMinor += tx.amountMinor;
-    return acc;
-  }, {});
+  const summaryByCurrency = txData?.summaryByCurrency ?? [];
 
   const rangeStart = txData ? (txData.page - 1) * txData.limit + 1 : 0;
   const rangeEnd = txData
@@ -381,40 +370,52 @@ export function TransactionsPage() {
         ) : null}
       </section>
 
-      {/* Per-currency visible totals (never combined across currencies) */}
-      {Object.keys(pageCurrencyTotals).length > 0 ? (
+      {/* Per-currency filtered totals (across all matching pages, never mixed) */}
+      {summaryByCurrency.length > 0 ? (
         <div
-          aria-label="Visible totals per currency"
-          className="flex flex-wrap items-center gap-2"
+          aria-label="Filtered totals per currency"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {Object.entries(pageCurrencyTotals).map(([code, totals]) => {
-            const cur = code as CurrencyCode;
-            const net = totals.incomeMinor - totals.expenseMinor;
-            return (
-              <div
-                key={code}
-                className="lunar-card flex flex-wrap items-center gap-3 rounded-xl px-3.5 py-2 text-xs"
-              >
-                <span className="font-semibold text-[var(--accent-primary)]">
-                  {code}
-                </span>
-                <span className="font-mono-num text-[var(--positive)]">
-                  +{formatMoneyMinor(totals.incomeMinor, cur)}
-                </span>
-                <span className="font-mono-num text-[var(--text-secondary)]">
-                  -{formatMoneyMinor(totals.expenseMinor, cur)}
-                </span>
-                <span
-                  className="font-mono-num font-semibold"
+          {summaryByCurrency.map((bucket) => (
+            <div
+              key={bucket.currencyCode}
+              className="lunar-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs"
+            >
+              <div>
+                <p className="font-semibold text-[var(--accent-primary)]">
+                  {bucket.currencyCode} • {bucket.count}{" "}
+                  {bucket.count === 1 ? "transaction" : "transactions"}
+                </p>
+                <p
+                  className="mt-0.5 font-mono-num text-base font-bold"
                   style={{
-                    color: net >= 0 ? "var(--text-primary)" : "var(--negative)",
+                    color:
+                      bucket.netMinor >= 0
+                        ? "var(--text-primary)"
+                        : "var(--negative)",
                   }}
                 >
-                  Net {formatMoneyMinor(net, cur)}
-                </span>
+                  Net: {formatMoneyMinor(bucket.netMinor, bucket.currencyCode)}
+                </p>
               </div>
-            );
-          })}
+              <div className="space-y-0.5 text-right font-mono-num">
+                <p className="text-[var(--positive)]">
+                  Earned: +
+                  {formatMoneyMinor(
+                    bucket.totalIncomeMinor,
+                    bucket.currencyCode,
+                  )}
+                </p>
+                <p className="text-[var(--negative)]">
+                  Spent: -
+                  {formatMoneyMinor(
+                    bucket.totalExpenseMinor,
+                    bucket.currencyCode,
+                  )}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       ) : null}
 

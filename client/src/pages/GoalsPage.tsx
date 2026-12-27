@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
+  Pencil,
   Plus,
   Sparkles,
   Target,
@@ -11,6 +12,7 @@ import {
 import {
   CURRENCY_META,
   SUPPORTED_CURRENCY_CODES,
+  formatMinorToInputString,
   formatMoneyMinor,
   parseMajorToMinor,
   type CurrencyCode,
@@ -44,6 +46,7 @@ export function GoalsPage() {
   const defaultCurrency = overview?.profile.currencyCode ?? "INR";
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingGoal, setEditingGoal] = useState<SavingsGoalItem | null>(null);
   const [title, setTitle] = useState("");
   const [currencyCode, setCurrencyCode] =
     useState<CurrencyCode>(defaultCurrency);
@@ -83,6 +86,7 @@ export function GoalsPage() {
         queryClient.invalidateQueries({ queryKey: ["notifications"] }),
       ]);
       setCreateOpen(false);
+      setEditingGoal(null);
       setTitle("");
       setTargetAmount("");
       setInitialAmount("");
@@ -91,6 +95,40 @@ export function GoalsPage() {
     },
     onError: (err) => {
       setFormError(err instanceof Error ? err.message : "Could not save goal.");
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({
+      id,
+      title: nextTitle,
+      currencyCode: nextCurrency,
+      targetMinor,
+      targetDate: nextDate,
+    }: {
+      id: string;
+      title: string;
+      currencyCode: CurrencyCode;
+      targetMinor: number;
+      targetDate: string | null;
+    }) =>
+      spendifyApi.updateGoal(id, {
+        title: nextTitle,
+        currencyCode: nextCurrency,
+        targetMinor,
+        targetDate: nextDate,
+      }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["goals"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
+      ]);
+      setCreateOpen(false);
+      setEditingGoal(null);
+      setFormError(null);
+    },
+    onError: (err) => {
+      setFormError(err instanceof Error ? err.message : "Could not update goal.");
     },
   });
 
@@ -134,7 +172,25 @@ export function GoalsPage() {
   });
 
   function openCreateModal() {
+    setEditingGoal(null);
+    setTitle("");
     setCurrencyCode(defaultCurrency);
+    setTargetAmount("");
+    setInitialAmount("");
+    setTargetDate("");
+    setFormError(null);
+    setCreateOpen(true);
+  }
+
+  function openEditModal(goal: SavingsGoalItem) {
+    setEditingGoal(goal);
+    setTitle(goal.title);
+    setCurrencyCode(goal.currencyCode);
+    setTargetAmount(
+      formatMinorToInputString(goal.targetMinor, goal.currencyCode),
+    );
+    setInitialAmount("");
+    setTargetDate(goal.targetDate ?? "");
     setFormError(null);
     setCreateOpen(true);
   }
@@ -151,6 +207,17 @@ export function GoalsPage() {
     const targetMinor = parseMajorToMinor(targetAmount, currencyCode);
     if (targetMinor === null || targetMinor <= 0) {
       setFormError("Enter a valid target amount greater than zero.");
+      return;
+    }
+
+    if (editingGoal) {
+      updateMutation.mutate({
+        id: editingGoal.id,
+        title: title.trim(),
+        currencyCode,
+        targetMinor,
+        targetDate: targetDate || null,
+      });
       return;
     }
 
@@ -370,35 +437,46 @@ export function GoalsPage() {
                     <span>Add contribution</span>
                   </button>
 
-                  {confirmDeleteId === goal.id ? (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => deleteMutation.mutate(goal.id)}
-                        disabled={deleteMutation.isPending}
-                        className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white"
-                        style={{ backgroundColor: "var(--negative)" }}
-                      >
-                        Confirm
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(null)}
-                        className="rounded-lg px-2 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => setConfirmDeleteId(goal.id)}
-                      aria-label={`Delete ${goal.title}`}
-                      className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--negative-soft)] hover:text-[var(--negative)]"
+                      onClick={() => openEditModal(goal)}
+                      aria-label={`Edit ${goal.title}`}
+                      className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Pencil className="h-4 w-4" />
                     </button>
-                  )}
+
+                    {confirmDeleteId === goal.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => deleteMutation.mutate(goal.id)}
+                          disabled={deleteMutation.isPending}
+                          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white"
+                          style={{ backgroundColor: "var(--negative)" }}
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-lg px-2 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(goal.id)}
+                        aria-label={`Delete ${goal.title}`}
+                        className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--negative-soft)] hover:text-[var(--negative)]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             );
@@ -425,7 +503,7 @@ export function GoalsPage() {
                 id="create-goal-title"
                 className="text-base font-semibold text-[var(--text-primary)]"
               >
-                New Savings Goal
+                {editingGoal ? "Edit Savings Goal" : "New Savings Goal"}
               </h2>
               <button
                 type="button"
@@ -514,23 +592,25 @@ export function GoalsPage() {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="goal-initial"
-                    className="block text-xs font-medium text-[var(--text-secondary)]"
-                  >
-                    Starting saved (optional)
-                  </label>
-                  <input
-                    id="goal-initial"
-                    type="text"
-                    inputMode="decimal"
-                    value={initialAmount}
-                    onChange={(e) => setInitialAmount(e.target.value)}
-                    placeholder="0"
-                    className="spendify-input mt-1.5 h-11 w-full rounded-xl px-3 font-mono-num text-sm"
-                  />
-                </div>
+                {!editingGoal ? (
+                  <div>
+                    <label
+                      htmlFor="goal-initial"
+                      className="block text-xs font-medium text-[var(--text-secondary)]"
+                    >
+                      Starting saved (optional)
+                    </label>
+                    <input
+                      id="goal-initial"
+                      type="text"
+                      inputMode="decimal"
+                      value={initialAmount}
+                      onChange={(e) => setInitialAmount(e.target.value)}
+                      placeholder="0"
+                      className="spendify-input mt-1.5 h-11 w-full rounded-xl px-3 font-mono-num text-sm"
+                    />
+                  </div>
+                ) : null}
 
                 <div>
                   <label
@@ -559,10 +639,14 @@ export function GoalsPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={createMutation.isPending}
+                  disabled={createMutation.isPending || updateMutation.isPending}
                   className="spendify-btn-primary min-h-10 rounded-xl px-4 text-xs font-semibold disabled:opacity-60"
                 >
-                  {createMutation.isPending ? "Saving…" : "Save Goal"}
+                  {createMutation.isPending || updateMutation.isPending
+                    ? "Saving…"
+                    : editingGoal
+                      ? "Save Changes"
+                      : "Save Goal"}
                 </button>
               </div>
             </form>

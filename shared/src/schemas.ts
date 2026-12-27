@@ -217,6 +217,39 @@ export const createSavingsGoalSchema = z.object({
 });
 export type CreateSavingsGoalInput = z.infer<typeof createSavingsGoalSchema>;
 
+export const userRoleSchema = z.enum(["student", "admin"]);
+export type UserRole = z.infer<typeof userRoleSchema>;
+
+export const adminUpdateUserRoleSchema = z.object({
+  role: userRoleSchema,
+});
+export type AdminUpdateUserRoleInput = z.infer<typeof adminUpdateUserRoleSchema>;
+
+export const updateSavingsGoalSchema = z
+  .object({
+    title: z.string().trim().min(1, "Enter a goal title").max(100).optional(),
+    currencyCode: currencyCodeSchema.optional(),
+    targetMinor: z
+      .number()
+      .int("Target amount must be a whole minor-unit integer")
+      .positive("Target amount must be greater than zero")
+      .max(1_000_000_000, "Target amount exceeds maximum allowed value")
+      .optional(),
+    targetDate: z
+      .string()
+      .regex(isoDateRegex, "Target date must be in YYYY-MM-DD format")
+      .nullable()
+      .optional(),
+    accentColor: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/, "Accent color must be a 6-digit hex code")
+      .optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update.",
+  });
+export type UpdateSavingsGoalInput = z.infer<typeof updateSavingsGoalSchema>;
+
 export const contributeGoalSchema = z.object({
   amountMinor: z
     .number()
@@ -230,3 +263,65 @@ export const contributeGoalSchema = z.object({
     .optional(),
 });
 export type ContributeGoalInput = z.infer<typeof contributeGoalSchema>;
+
+export const createBorrowLendSchema = z.object({
+  direction: borrowLendDirectionSchema,
+  personName: z.string().trim().min(1, "Enter the person's name").max(80),
+  personContact: z.string().trim().max(80).nullable().optional(),
+  currencyCode: currencyCodeSchema,
+  principalMinor: z
+    .number()
+    .int("Amount must be a whole minor-unit integer")
+    .positive("Amount must be greater than zero")
+    .max(1_000_000_000, "Amount exceeds maximum allowed value"),
+  reason: z.string().trim().max(240).nullable().optional(),
+  issuedOn: z
+    .string()
+    .regex(isoDateRegex, "Date must be in YYYY-MM-DD format"),
+  dueOn: z
+    .string()
+    .regex(isoDateRegex, "Due date must be in YYYY-MM-DD format")
+    .nullable()
+    .optional(),
+});
+export type CreateBorrowLendInput = z.infer<typeof createBorrowLendSchema>;
+
+export const updateBorrowLendSchema = z
+  .object({
+    personName: z.string().trim().min(1, "Enter the person's name").max(80).optional(),
+    personContact: z.string().trim().max(80).nullable().optional(),
+    reason: z.string().trim().max(240).nullable().optional(),
+    issuedOn: z
+      .string()
+      .regex(isoDateRegex, "Date must be in YYYY-MM-DD format")
+      .optional(),
+    dueOn: z
+      .string()
+      .regex(isoDateRegex, "Due date must be in YYYY-MM-DD format")
+      .nullable()
+      .optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update.",
+  });
+export type UpdateBorrowLendInput = z.infer<typeof updateBorrowLendSchema>;
+
+export const repayBorrowLendSchema = z.object({
+  amountMinor: z
+    .number()
+    .int("Repayment must be a whole minor-unit integer")
+    .positive("Repayment must be greater than zero")
+    .max(1_000_000_000, "Repayment exceeds maximum allowed value"),
+  note: z.string().trim().max(240).nullable().optional(),
+  paidOn: z
+    .string()
+    .regex(isoDateRegex, "Date must be in YYYY-MM-DD format")
+    .optional(),
+});
+export type RepayBorrowLendInput = z.infer<typeof repayBorrowLendSchema>;
+
+export const borrowLendListQuerySchema = z.object({
+  direction: borrowLendDirectionSchema.optional(),
+  status: borrowLendStatusSchema.optional(),
+});
+export type BorrowLendListQuery = z.infer<typeof borrowLendListQuerySchema>;

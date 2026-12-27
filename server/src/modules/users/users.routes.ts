@@ -40,6 +40,7 @@ function buildUserProfileResponse(
     email: authUser.email,
     image: authUser.image,
     emailVerified: authUser.emailVerified,
+    role: authUser.role,
     currencyCode: (prefs?.currencyCode ?? "INR") as CurrencyCode,
     monthlyBudgetLimitMinor: Number(prefs?.monthlyBudgetLimitMinor ?? 0),
     dailyLimitMinor: Number(prefs?.dailyLimitMinor ?? 0),

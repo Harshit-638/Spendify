@@ -138,7 +138,7 @@ transactionsRouter.get(
       const whereClause = and(...conditions);
       const offset = (query.page - 1) * query.limit;
 
-      const [countRow, rows] = await Promise.all([
+      const [countRow, rows, summaryRows] = await Promise.all([
         db
           .select({ count: sql<string>`COUNT(*)` })
           .from(transactions)
@@ -164,7 +164,46 @@ transactionsRouter.get(
           .orderBy(desc(transactions.occurredOn), desc(transactions.createdAt))
           .limit(query.limit)
           .offset(offset),
+        db
+          .select({
+            currencyCode: transactions.currencyCode,
+            type: transactions.type,
+            total: sql<string>`COALESCE(SUM(${transactions.amountMinor}), 0)`,
+            count: sql<string>`COUNT(*)`,
+          })
+          .from(transactions)
+          .where(whereClause)
+          .groupBy(transactions.currencyCode, transactions.type),
       ]);
+
+      const totalsMap = new Map<
+        CurrencyCode,
+        {
+          currencyCode: CurrencyCode;
+          totalIncomeMinor: number;
+          totalExpenseMinor: number;
+          netMinor: number;
+          count: number;
+        }
+      >();
+
+      for (const row of summaryRows) {
+        const code = row.currencyCode as CurrencyCode;
+        const bucket = totalsMap.get(code) ?? {
+          currencyCode: code,
+          totalIncomeMinor: 0,
+          totalExpenseMinor: 0,
+          netMinor: 0,
+          count: 0,
+        };
+        const amt = Number(row.total);
+        const rowCount = Number(row.count);
+        if (row.type === "income") bucket.totalIncomeMinor += amt;
+        if (row.type === "expense") bucket.totalExpenseMinor += amt;
+        bucket.netMinor = bucket.totalIncomeMinor - bucket.totalExpenseMinor;
+        bucket.count += rowCount;
+        totalsMap.set(code, bucket);
+      }
 
       const total = Number(countRow[0]?.count ?? 0);
       const totalPages = Math.max(1, Math.ceil(total / query.limit));
@@ -188,6 +227,7 @@ transactionsRouter.get(
         page: query.page,
         limit: query.limit,
         totalPages,
+        summaryByCurrency: Array.from(totalsMap.values()),
       });
     } catch (error) {
       next(error);
@@ -330,13 +370,24 @@ transactionsRouter.delete(
             eq(transactions.userId, req.authUser!.id),
           ),
         )
-        .returning({ id: transactions.id });
+        .returning({
+          id: transactions.id,
+          type: transactions.type,
+          occurredOn: transactions.occurredOn,
+        });
 
       if (!deleted) {
         res.status(404).json({
           error: { code: "NOT_FOUND", message: "Transaction not found." },
         });
         return;
+      }
+
+      if (deleted.type === "expense") {
+        await evaluateBudgetAlerts(
+          req.authUser!.id,
+          deleted.occurredOn.slice(0, 7),
+        );
       }
 
       res.json({ ok: true, id: deleted.id });

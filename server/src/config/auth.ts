@@ -20,6 +20,16 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     autoSignIn: true,
   },
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        defaultValue: "student",
+        required: true,
+        input: false,
+      },
+    },
+  },
   socialProviders: env.googleOAuthEnabled
     ? {
         google: {

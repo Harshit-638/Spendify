@@ -4,11 +4,13 @@ import {
   contributeGoalSchema,
   createSavingsGoalSchema,
   formatMoneyMinor,
+  updateSavingsGoalSchema,
   type ContributeGoalInput,
   type CreateSavingsGoalInput,
   type CurrencyCode,
   type SavingsGoalItem,
   type SavingsGoalStatus,
+  type UpdateSavingsGoalInput,
 } from "@spendify/shared";
 import { db } from "../../config/db.js";
 import {
@@ -88,6 +90,63 @@ goalsRouter.post(
         .returning();
 
       res.status(201).json(toGoalItem(created!));
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+goalsRouter.patch(
+  "/:id",
+  validateUuidParam("id"),
+  validateBody(updateSavingsGoalSchema),
+  async (req, res, next) => {
+    try {
+      const userId = req.authUser!.id;
+      const goalId = String(req.params.id);
+      const input = req.body as UpdateSavingsGoalInput;
+
+      const [existing] = await db
+        .select()
+        .from(savingsGoals)
+        .where(and(eq(savingsGoals.id, goalId), eq(savingsGoals.userId, userId)))
+        .limit(1);
+
+      if (!existing) {
+        res.status(404).json({
+          error: { code: "NOT_FOUND", message: "Savings goal not found." },
+        });
+        return;
+      }
+
+      const nextTargetMinor = input.targetMinor ?? Number(existing.targetMinor);
+      const currentMinor = Number(existing.currentMinor);
+      const nextStatus: SavingsGoalStatus =
+        currentMinor >= nextTargetMinor ? "completed" : "active";
+
+      const [updated] = await db
+        .update(savingsGoals)
+        .set({
+          ...(input.title !== undefined ? { title: input.title.trim() } : {}),
+          ...(input.currencyCode !== undefined
+            ? { currencyCode: input.currencyCode }
+            : {}),
+          ...(input.targetMinor !== undefined
+            ? { targetMinor: input.targetMinor }
+            : {}),
+          ...(input.targetDate !== undefined
+            ? { targetDate: input.targetDate }
+            : {}),
+          ...(input.accentColor !== undefined
+            ? { accentColor: input.accentColor }
+            : {}),
+          status: nextStatus,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(savingsGoals.id, goalId), eq(savingsGoals.userId, userId)))
+        .returning();
+
+      res.json(toGoalItem(updated!));
     } catch (error) {
       next(error);
     }

@@ -10,6 +10,8 @@ import { checkDatabaseHealth } from "./config/db.js";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { apiRateLimiter, authRateLimiter } from "./middleware/rateLimit.js";
+import { adminRouter } from "./modules/admin/admin.routes.js";
+import { borrowLendRouter } from "./modules/borrowLend/borrowLend.routes.js";
 import { budgetsRouter } from "./modules/budgets/budgets.routes.js";
 import { categoriesRouter } from "./modules/categories/categories.routes.js";
 import { dashboardRouter } from "./modules/dashboard/dashboard.routes.js";
@@ -82,10 +84,12 @@ export function createApp() {
   });
 
   app.use("/api/users", usersRouter);
+  app.use("/api/admin", adminRouter);
   app.use("/api/categories", categoriesRouter);
   app.use("/api/transactions", transactionsRouter);
   app.use("/api/budgets", budgetsRouter);
   app.use("/api/goals", goalsRouter);
+  app.use("/api/borrow-lend", borrowLendRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/notifications", notificationsRouter);
 

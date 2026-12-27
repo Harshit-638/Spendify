@@ -28,7 +28,6 @@ import {
   Plus,
   RefreshCw,
   ShoppingBag,
-  Star,
   Target,
   Trophy,
   Utensils,
@@ -561,7 +560,7 @@ export function DashboardPage() {
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <SummaryKpiCard
-          label="Total Balance"
+          label={`Total Balance (${preferredCurrency})`}
           valueText={formatMoneyMinor(
             preferredSummary.netBalanceMinor,
             preferredCurrency,
@@ -596,11 +595,12 @@ export function DashboardPage() {
         />
 
         <SummaryKpiCard
-          label="Monthly Income"
+          label="Total Earned"
           valueText={formatMoneyMinor(
             preferredSummary.monthlyIncomeMinor,
             preferredCurrency,
           )}
+          valueColor="var(--positive)"
           icon={<ArrowUpRight className="h-5 w-5" />}
           iconBg="var(--positive-soft)"
           iconColor="var(--positive)"
@@ -618,7 +618,7 @@ export function DashboardPage() {
                 {incomeDeltaPct}% vs last month
               </span>
             ) : (
-              "Allowance & stipends"
+              "Income this month"
             )
           }
           sparkValues={preferredTrend.map((p) => p.incomeMinor)}
@@ -626,11 +626,12 @@ export function DashboardPage() {
         />
 
         <SummaryKpiCard
-          label="Monthly Expenses"
+          label="Total Spent"
           valueText={formatMoneyMinor(
             preferredSummary.monthlyExpenseMinor,
             preferredCurrency,
           )}
+          valueColor="var(--negative)"
           icon={<ArrowDown className="h-5 w-5" />}
           iconBg="var(--negative-soft)"
           iconColor="var(--negative)"
@@ -648,7 +649,7 @@ export function DashboardPage() {
                 {expenseDeltaPct}% vs last month
               </span>
             ) : (
-              "Tracked spending"
+              "Expenses this month"
             )
           }
           sparkValues={preferredTrend.map((p) => p.expenseMinor)}
@@ -656,34 +657,76 @@ export function DashboardPage() {
         />
 
         <SummaryKpiCard
-          label="Savings"
-          valueText={formatMoneyMinor(
-            preferredSummary.totalSavedMinor,
-            preferredCurrency,
-          )}
-          icon={<Star className="h-5 w-5 fill-current" />}
-          iconBg="rgba(251, 191, 36, 0.16)"
-          iconColor="#FBBF24"
+          label="Remaining Budget"
+          valueText={
+            budgetDisplay
+              ? budgetDisplay.remainingMinor >= 0
+                ? formatMoneyMinor(
+                    budgetDisplay.remainingMinor,
+                    budgetDisplay.currencyCode,
+                  )
+                : `-${formatMoneyMinor(
+                    Math.abs(budgetDisplay.remainingMinor),
+                    budgetDisplay.currencyCode,
+                  )}`
+              : "Not set"
+          }
+          valueColor={
+            !budgetDisplay
+              ? "var(--text-primary)"
+              : budgetDisplay.status === "exceeded"
+                ? "var(--negative)"
+                : budgetDisplay.status === "warning"
+                  ? "var(--warning)"
+                  : "var(--positive)"
+          }
+          icon={<Target className="h-5 w-5" />}
+          iconBg={
+            budgetDisplay?.status === "exceeded"
+              ? "var(--negative-soft)"
+              : budgetDisplay?.status === "warning"
+                ? "var(--warning-soft)"
+                : "rgba(251, 191, 36, 0.16)"
+          }
+          iconColor={
+            budgetDisplay?.status === "exceeded"
+              ? "var(--negative)"
+              : budgetDisplay?.status === "warning"
+                ? "var(--warning)"
+                : "#FBBF24"
+          }
           subtitle={
-            savingsTargetPct !== null ? (
-              <span className="text-[var(--positive)]">
-                {savingsTargetPct}% of target saved
+            budgetDisplay ? (
+              <span>
+                {formatMoneyMinor(
+                  budgetDisplay.spentMinor,
+                  budgetDisplay.currencyCode,
+                )}{" "}
+                /{" "}
+                {formatMoneyMinor(
+                  budgetDisplay.limitMinor,
+                  budgetDisplay.currencyCode,
+                )}{" "}
+                • {budgetDisplay.percentage}%
               </span>
             ) : (
-              "Goal progress"
+              "Set monthly cap"
             )
           }
           sparkValues={
-            preferredSummary.totalSavedMinor > 0
-              ? [
-                  Math.round(preferredSummary.totalSavedMinor * 0.4),
-                  Math.round(preferredSummary.totalSavedMinor * 0.65),
-                  Math.round(preferredSummary.totalSavedMinor * 0.85),
-                  preferredSummary.totalSavedMinor,
-                ]
-              : [0, 0]
+            budgetDisplay
+              ? [0, budgetDisplay.spentMinor, budgetDisplay.limitMinor]
+              : savingsTargetPct !== null
+                ? [0, savingsTargetPct]
+                : [0, 0]
           }
-          sparkColor={savingsSpark}
+          sparkColor={
+            budgetDisplay?.status === "exceeded"
+              ? "#FB7185"
+              : budgetDisplay?.status === "warning"
+                ? "#FBBF24"
+                : savingsSpark
+          }
         />
       </section>
 

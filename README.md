@@ -4,10 +4,12 @@
 
 ## Features
 
-- **Authentication & Security**: Email/password registration and login, optional Google OAuth, DB-backed sessions via Better Auth, user-scoped SQL queries, Helmet security headers, rate limiting, and Zod validation.
-- **Transactions & Categories**: Add, edit, and delete income and expense entries; search by keyword; filter by type, category, currency, or date range; export filtered views to CSV; create, rename, and delete custom student categories (protected when linked to active budgets).
+- **Authentication & Role-Based Security**: Email/password registration and login, optional Google OAuth, DB-backed sessions via Better Auth, user-scoped SQL queries, `student` and `admin` roles with backend RBAC enforcement (`401` / `403`), Helmet security headers, rate limiting, and Zod validation.
+- **Transactions & Categories**: Add, edit, and delete income and expense entries; search by keyword; filter by type, category, currency, or date range; view accurate filtered totals per currency; export filtered views to CSV; create, rename, and delete custom student categories (protected when linked to active budgets or transactions).
 - **Monthly Budgets & Alerts**: Set overall or category-specific monthly budgets, copy previous month's budgets, monitor progress bars and remaining balances, and receive automatic threshold (80% warning) and over-budget alerts.
-- **Savings Goals & Analytics**: Create target savings goals with milestone notifications, record contributions atomically, and inspect monthly income vs. expenses, category breakdown, and budget performance charts.
+- **Savings Goals & Analytics**: Create, edit, and delete target savings goals with milestone notifications, record contributions atomically, and inspect monthly income vs. expenses, category breakdown, and budget performance charts.
+- **Borrow & Lend Tracker**: Record money borrowed from or lent to friends with optional due dates, track partial and full repayments, receive due-soon and overdue reminders, and keep IOUs strictly separate from monthly income and expenses.
+- **Protected Admin Portal (`/admin`)**: Accessible only to server-verified `admin` accounts promoted via controlled CLI setup (`npm run admin:promote --workspace=@spendify/server -- --email=...`); exposes system health and aggregate usage counts without private financial transactions or passwords.
 - **Multi-Currency Support**: Supports `INR`, `USD`, `EUR`, `GBP`, `AED`, `CAD`, and `JPY` with `Intl.NumberFormat`, exact integer minor-unit math, preserved historical record currencies, and separate per-currency totals when live exchange rates are unavailable.
 - **Dual Themes (Aurora Moonlight × Sunrise & Sunset)**: Switch between Midnight Aurora dark mode (with shooting stars and reduced-motion support) and Sunrise & Sunset light mode, with responsive desktop navigation and mobile bottom bar.
 
@@ -64,7 +66,9 @@
 - `GET / POST / PATCH / DELETE /api/categories` — Default and user-owned categories
 - `GET / POST / PATCH / DELETE /api/transactions` — Paginated, filtered transactions ledger
 - `GET / POST / PATCH / DELETE /api/budgets` & `POST /api/budgets/copy` — Monthly budgets, spent/remaining calculation, and month cloning
-- `GET / POST / DELETE /api/goals` & `POST /api/goals/:id/contribute` — Savings goals and atomic goal contributions
+- `GET / POST / PATCH / DELETE /api/goals` & `POST /api/goals/:id/contribute` — Savings goals and atomic goal contributions
+- `GET / POST / PATCH / DELETE /api/borrow-lend` & `POST /api/borrow-lend/:id/repay` — Borrow & Lend ledger, repayments, and due reminders
+- `GET /api/admin/overview` & `PATCH /api/admin/users/:id/role` — Protected admin portal (requires `role === "admin"`)
 - `GET /api/dashboard/overview` — Multi-currency summary, 6-month trend, category breakdown, primary goal, and active budgets
 - `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `POST /api/notifications/read-all` — Persistent budget & system notifications
 
@@ -91,3 +95,6 @@ Spendify runs as a single Node.js service in production: Express serves `/api/*`
 - `npm run db:generate` — Generate Drizzle SQL migrations
 - `npm run db:migrate` — Apply Drizzle migrations using `DATABASE_URL_UNPOOLED`
 - `npm run db:seed` — Seed default student categories
+- `npm run admin:promote --workspace=@spendify/server -- --email=<email>` — Controlled one-time admin promotion script
+
+See [VIVA_GUIDE.md](./VIVA_GUIDE.md) for complete architecture notes, viva Q&A, coding walkthroughs, and a 5-minute demonstration script.

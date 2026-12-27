@@ -1,21 +1,30 @@
 import type {
+  AdminOverviewResponse,
+  AdminUpdateUserRoleInput,
   AuthCapabilities,
+  BorrowLendItem,
+  BorrowLendListQuery,
+  BorrowLendListResponse,
   BudgetItem,
   CategoryItem,
   ContributeGoalInput,
   CopyBudgetsInput,
+  CreateBorrowLendInput,
   CreateBudgetInput,
   CreateCategoryInput,
   CreateSavingsGoalInput,
   CreateTransactionInput,
   DashboardOverview,
   NotificationItem,
+  RepayBorrowLendInput,
   SavingsGoalItem,
   TransactionItem,
   TransactionListQuery,
   TransactionListResponse,
+  UpdateBorrowLendInput,
   UpdateBudgetInput,
   UpdateCategoryInput,
+  UpdateSavingsGoalInput,
   UpdateTransactionInput,
   UpdateUserProfileInput,
   UserProfile,
@@ -170,6 +179,11 @@ export const spendifyApi = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+  updateGoal: (id: string, input: UpdateSavingsGoalInput) =>
+    apiRequest<SavingsGoalItem>(`/api/goals/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
   contributeGoal: (id: string, input: ContributeGoalInput) =>
     apiRequest<SavingsGoalItem>(`/api/goals/${id}/contribute`, {
       method: "POST",
@@ -179,4 +193,40 @@ export const spendifyApi = {
     apiRequest<{ ok: boolean; id: string }>(`/api/goals/${id}`, {
       method: "DELETE",
     }),
+  getBorrowLend: (query: Partial<BorrowLendListQuery> = {}) =>
+    apiRequest<BorrowLendListResponse>(
+      `/api/borrow-lend${buildQueryString({
+        direction: query.direction,
+        status: query.status,
+      })}`,
+    ),
+  createBorrowLend: (input: CreateBorrowLendInput) =>
+    apiRequest<BorrowLendItem>("/api/borrow-lend", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  updateBorrowLend: (id: string, input: UpdateBorrowLendInput) =>
+    apiRequest<BorrowLendItem>(`/api/borrow-lend/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  repayBorrowLend: (id: string, input: RepayBorrowLendInput) =>
+    apiRequest<BorrowLendItem>(`/api/borrow-lend/${id}/repay`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  deleteBorrowLend: (id: string) =>
+    apiRequest<{ ok: boolean; id: string }>(`/api/borrow-lend/${id}`, {
+      method: "DELETE",
+    }),
+  getAdminOverview: () =>
+    apiRequest<AdminOverviewResponse>("/api/admin/overview"),
+  updateAdminUserRole: (userId: string, input: AdminUpdateUserRoleInput) =>
+    apiRequest<{ id: string; role: "student" | "admin" }>(
+      `/api/admin/users/${userId}/role`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      },
+    ),
 };

@@ -7,7 +7,7 @@ import {
   type UpdateCategoryInput,
 } from "@spendify/shared";
 import { db } from "../../config/db.js";
-import { budgets, categories } from "../../db/schema/index.js";
+import { budgets, categories, transactions } from "../../db/schema/index.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { validateBody, validateUuidParam } from "../../middleware/validate.js";
 
@@ -203,20 +203,33 @@ categoriesRouter.delete(
       const categoryId = req.params.id!;
       const userId = req.authUser!.id;
 
-      const [linkedBudget] = await db
-        .select({ id: budgets.id })
-        .from(budgets)
-        .where(
-          and(eq(budgets.userId, userId), eq(budgets.categoryId, categoryId)),
-        )
-        .limit(1);
+      const [[linkedBudget], [linkedTx]] = await Promise.all([
+        db
+          .select({ id: budgets.id })
+          .from(budgets)
+          .where(
+            and(eq(budgets.userId, userId), eq(budgets.categoryId, categoryId)),
+          )
+          .limit(1),
+        db
+          .select({ id: transactions.id })
+          .from(transactions)
+          .where(
+            and(
+              eq(transactions.userId, userId),
+              eq(transactions.categoryId, categoryId),
+            ),
+          )
+          .limit(1),
+      ]);
 
-      if (linkedBudget) {
+      if (linkedBudget || linkedTx) {
         res.status(409).json({
           error: {
             code: "CONFLICT",
-            message:
-              "Cannot delete a category with active budgets. Delete its budgets first.",
+            message: linkedBudget
+              ? "Cannot delete a category with active budgets. Delete its budgets first."
+              : "Cannot delete a category that is used by existing transactions. Reassign or delete those transactions first.",
           },
         });
         return;

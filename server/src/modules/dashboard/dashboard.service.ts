@@ -377,6 +377,7 @@ export async function getDashboardOverview(
       email: authUser.email,
       image: authUser.image,
       emailVerified: authUser.emailVerified,
+      role: authUser.role,
       currencyCode: preferredCurrency,
       monthlyBudgetLimitMinor: Number(prefs.monthlyBudgetLimitMinor),
       dailyLimitMinor: Number(prefs.dailyLimitMinor),

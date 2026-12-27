@@ -212,22 +212,34 @@ export function SettingsPage() {
               {profile.email}
             </p>
           </div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
-            style={{
-              borderColor: "var(--border-subtle)",
-              backgroundColor: "var(--surface-elevated)",
-              color: "var(--text-primary)",
-            }}
-          >
-            <UserCheck
-              className="h-3.5 w-3.5"
-              style={{ color: "var(--positive)" }}
-            />
-            <span>
-              {profile.emailVerified ? "Verified account" : "Active session"}
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold capitalize"
+              style={{
+                borderColor: "var(--border-strong)",
+                backgroundColor: "var(--accent-primary-soft)",
+                color: "var(--accent-primary)",
+              }}
+            >
+              {profile.role === "admin" ? "Admin" : "Student"}
             </span>
-          </span>
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
+              style={{
+                borderColor: "var(--border-subtle)",
+                backgroundColor: "var(--surface-elevated)",
+                color: "var(--text-primary)",
+              }}
+            >
+              <UserCheck
+                className="h-3.5 w-3.5"
+                style={{ color: "var(--positive)" }}
+              />
+              <span>
+                {profile.emailVerified ? "Verified account" : "Active session"}
+              </span>
+            </span>
+          </div>
         </section>
       ) : null}
 

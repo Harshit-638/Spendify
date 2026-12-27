@@ -1,8 +1,11 @@
 import type { CurrencyCode } from "./currency.js";
 import type {
+  BorrowLendDirection,
+  BorrowLendStatus,
   NotificationType,
   PaymentMethod,
   TransactionType,
+  UserRole,
 } from "./schemas.js";
 
 export interface AuthCapabilities {
@@ -16,6 +19,7 @@ export interface UserProfile {
   email: string;
   image: string | null;
   emailVerified: boolean;
+  role: UserRole;
   currencyCode: CurrencyCode;
   monthlyBudgetLimitMinor: number;
   dailyLimitMinor: number;
@@ -49,12 +53,88 @@ export interface TransactionItem {
   createdAt: string;
 }
 
+export interface TransactionCurrencyTotal {
+  currencyCode: CurrencyCode;
+  totalIncomeMinor: number;
+  totalExpenseMinor: number;
+  netMinor: number;
+  count: number;
+}
+
 export interface TransactionListResponse {
   items: TransactionItem[];
   total: number;
   page: number;
   limit: number;
   totalPages: number;
+  summaryByCurrency: TransactionCurrencyTotal[];
+}
+
+export interface RepaymentItem {
+  id: string;
+  borrowLendId: string;
+  currencyCode: CurrencyCode;
+  amountMinor: number;
+  note: string | null;
+  paidOn: string;
+  createdAt: string;
+}
+
+export interface BorrowLendItem {
+  id: string;
+  direction: BorrowLendDirection;
+  personName: string;
+  personContact: string | null;
+  currencyCode: CurrencyCode;
+  principalMinor: number;
+  remainingMinor: number;
+  repaidMinor: number;
+  reason: string | null;
+  issuedOn: string;
+  dueOn: string | null;
+  status: BorrowLendStatus;
+  settledAt: string | null;
+  createdAt: string;
+  repayments: RepaymentItem[];
+}
+
+export interface BorrowLendCurrencyTotal {
+  currencyCode: CurrencyCode;
+  totalLentOpenMinor: number;
+  totalBorrowedOpenMinor: number;
+  openCount: number;
+}
+
+export interface BorrowLendListResponse {
+  items: BorrowLendItem[];
+  summaryByCurrency: BorrowLendCurrencyTotal[];
+}
+
+export interface AdminUserSummary {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  emailVerified: boolean;
+  createdAt: string;
+}
+
+export interface AdminOverviewResponse {
+  stats: {
+    totalUsers: number;
+    studentCount: number;
+    adminCount: number;
+    totalTransactions: number;
+    totalBudgets: number;
+    totalGoals: number;
+    totalBorrowLendRecords: number;
+  };
+  system: {
+    databaseStatus: "connected" | "disconnected";
+    environment: string;
+    uptimeSeconds: number;
+  };
+  users: AdminUserSummary[];
 }
 
 export interface CurrencySummary {

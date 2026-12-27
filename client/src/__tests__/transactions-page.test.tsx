@@ -100,6 +100,22 @@ describe("TransactionsPage", () => {
       page: 1,
       limit: 15,
       totalPages: 1,
+      summaryByCurrency: [
+        {
+          currencyCode: "INR",
+          totalIncomeMinor: 0,
+          totalExpenseMinor: 12000,
+          netMinor: -12000,
+          count: 1,
+        },
+        {
+          currencyCode: "USD",
+          totalIncomeMinor: 5000,
+          totalExpenseMinor: 0,
+          netMinor: 5000,
+          count: 1,
+        },
+      ],
     });
     mockCreateTransaction.mockResolvedValue({ id: "tx-3" });
     mockDeleteTransaction.mockResolvedValue({ ok: true, id: "tx-1" });

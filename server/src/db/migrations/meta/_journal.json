@@ -15,6 +15,13 @@
       "when": 1798363358773,
       "tag": "0001_small_wilson_fisk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798391900541,
+      "tag": "0002_fresh_bishop",
+      "breakpoints": true
     }
   ]
 }

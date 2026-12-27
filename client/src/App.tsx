@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { AdminRoute } from "./components/auth/AdminRoute";
 import {
   ProtectedRoute,
   PublicOnlyRoute,
@@ -25,11 +26,19 @@ const BudgetsPage = lazy(() =>
 const GoalsPage = lazy(() =>
   import("./pages/GoalsPage").then((m) => ({ default: m.GoalsPage })),
 );
+const BorrowLendPage = lazy(() =>
+  import("./pages/BorrowLendPage").then((m) => ({
+    default: m.BorrowLendPage,
+  })),
+);
 const AnalyticsPage = lazy(() =>
   import("./pages/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage })),
 );
 const SettingsPage = lazy(() =>
   import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
+);
+const AdminPage = lazy(() =>
+  import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })),
 );
 
 function RouteLoadingFallback() {
@@ -91,6 +100,14 @@ export function App() {
                   }
                 />
                 <Route
+                  path="/borrow-lend"
+                  element={
+                    <Suspense fallback={<RouteLoadingFallback />}>
+                      <BorrowLendPage />
+                    </Suspense>
+                  }
+                />
+                <Route
                   path="/analytics"
                   element={
                     <Suspense fallback={<RouteLoadingFallback />}>
@@ -106,6 +123,16 @@ export function App() {
                     </Suspense>
                   }
                 />
+                <Route element={<AdminRoute />}>
+                  <Route
+                    path="/admin"
+                    element={
+                      <Suspense fallback={<RouteLoadingFallback />}>
+                        <AdminPage />
+                      </Suspense>
+                    }
+                  />
+                </Route>
               </Route>
             </Route>
 

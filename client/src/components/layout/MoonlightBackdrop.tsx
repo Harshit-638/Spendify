@@ -130,7 +130,7 @@ export function MoonlightBackdrop() {
       />
 
       {/* Full bright textured moon in upper-right sky + windmill horizon silhouette */}
-      <div className="absolute right-[13%] top-[8%] h-20 w-20 sm:right-[16%] sm:top-[8.5%] sm:h-24 sm:w-24">
+      <div className="absolute right-[8%] top-[6%] h-16 w-16 opacity-50 sm:right-[16%] sm:top-[8.5%] sm:h-24 sm:w-24 sm:opacity-100">
         <div
           className="absolute -inset-6 rounded-full blur-2xl"
           style={{
