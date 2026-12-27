@@ -41,6 +41,15 @@ describe("API Security, Validation & Notifications", () => {
   });
 
   it("includes Helmet security headers and rate-limit headers", async () => {
+    const rootRes = await request(app).get("/");
+    expect(rootRes.status).toBe(200);
+    expect(rootRes.body).toEqual({
+      app: "Spendify",
+      status: "running",
+      api: "ok",
+      health: "/api/health",
+    });
+
     const res = await request(app).get("/api/health");
     expect(res.status).toBe(200);
     expect(res.headers["x-content-type-options"]).toBe("nosniff");

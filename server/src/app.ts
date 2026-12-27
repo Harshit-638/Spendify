@@ -100,6 +100,15 @@ export function createApp() {
       }
       res.sendFile(clientIndexHtml);
     });
+  } else {
+    app.get("/", (_req, res) => {
+      res.json({
+        app: "Spendify",
+        status: "running",
+        api: "ok",
+        health: "/api/health",
+      });
+    });
   }
 
   app.use(notFoundHandler);
