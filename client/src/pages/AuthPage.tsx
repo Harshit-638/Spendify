@@ -55,6 +55,40 @@ export function AuthPage({ mode }: AuthPageProps) {
 
   const googleEnabled = capabilities?.googleEnabled ?? false;
 
+  function getPasswordStrength(value: string) {
+    if (!value) return null;
+    const hasLength = value.length >= 8;
+    const hasLettersAndNumbers = /[A-Za-z]/.test(value) && /\d/.test(value);
+    const hasSymbolOrLong = value.length >= 12 || /[^A-Za-z0-9]/.test(value);
+    if (hasLength && hasLettersAndNumbers && hasSymbolOrLong) {
+      return { label: "Strong password", color: "text-emerald-300" };
+    }
+    if (hasLength && hasLettersAndNumbers) {
+      return { label: "Good password", color: "text-violet-300" };
+    }
+    return {
+      label: "Use 8+ chars with letters and numbers",
+      color: "text-amber-300",
+    };
+  }
+
+  function focusFirstInvalid(errors: {
+    name?: string;
+    email?: string;
+    password?: string;
+  }) {
+    const firstKey = errors.name
+      ? nameId
+      : errors.email
+        ? emailId
+        : errors.password
+          ? passwordId
+          : null;
+    if (firstKey) {
+      document.getElementById(firstKey)?.focus();
+    }
+  }
+
   function validateField(field: "name" | "email" | "password") {
     if (mode === "register") {
       const parsed = registerSchema.safeParse({ name, email, password });
@@ -97,6 +131,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           if (!nextErrors[key]) nextErrors[key] = issue.message;
         }
         setFieldErrors(nextErrors);
+        focusFirstInvalid(nextErrors);
         return;
       }
 
@@ -137,6 +172,7 @@ export function AuthPage({ mode }: AuthPageProps) {
         if (!nextErrors[key]) nextErrors[key] = issue.message;
       }
       setFieldErrors(nextErrors);
+      focusFirstInvalid(nextErrors);
       return;
     }
 
@@ -429,7 +465,13 @@ export function AuthPage({ mode }: AuthPageProps) {
                 </div>
                 {mode === "register" ? (
                   <p id={passwordHintId} className="mt-1.5 text-xs text-slate-400">
-                    Use 8 or more characters. Password managers are supported.
+                    {password ? (
+                      <span className={getPasswordStrength(password)?.color}>
+                        {getPasswordStrength(password)?.label}
+                      </span>
+                    ) : (
+                      "Use 8 or more characters. Password managers are supported."
+                    )}
                   </p>
                 ) : null}
                 {fieldErrors.password ? (
