@@ -166,12 +166,23 @@ describe("Borrow & Lend, Goal Edit, Category Protection & Admin RBAC", () => {
       .send({ amountMinor: 60000 });
     expect(overRepay.status).toBe(400);
 
-    // Peer cannot access student's record
+    // Peer cannot access, edit, repay, or delete student's record
+    const hijackPatch = await request(app)
+      .patch(`/api/borrow-lend/${lentId}`)
+      .set("Cookie", peerCookie)
+      .send({ personName: "Tampered" });
+    expect(hijackPatch.status).toBe(404);
+
     const hijackRepay = await request(app)
       .post(`/api/borrow-lend/${lentId}/repay`)
       .set("Cookie", peerCookie)
       .send({ amountMinor: 10000 });
     expect(hijackRepay.status).toBe(404);
+
+    const hijackDel = await request(app)
+      .delete(`/api/borrow-lend/${lentId}`)
+      .set("Cookie", peerCookie);
+    expect(hijackDel.status).toBe(404);
 
     // Partial repayment -> partial status
     const partialRepay = await request(app)
@@ -243,5 +254,32 @@ describe("Borrow & Lend, Goal Edit, Category Protection & Admin RBAC", () => {
     expect(goalEdit.status).toBe(200);
     expect(goalEdit.body.title).toBe("iPad for Notes");
     expect(goalEdit.body.targetMinor).toBe(2000000);
+
+    // Peer cannot edit or delete student's savings goal or custom category
+    const hijackGoalPatch = await request(app)
+      .patch(`/api/goals/${goalCreate.body.id}`)
+      .set("Cookie", peerCookie)
+      .send({ title: "Hijacked" });
+    expect(hijackGoalPatch.status).toBe(404);
+
+    const hijackGoalDel = await request(app)
+      .delete(`/api/goals/${goalCreate.body.id}`)
+      .set("Cookie", peerCookie);
+    expect(hijackGoalDel.status).toBe(404);
+
+    const hijackCatPatch = await request(app)
+      .patch(`/api/categories/${catId}`)
+      .set("Cookie", peerCookie)
+      .send({ name: "Hijacked Cat" });
+    expect(hijackCatPatch.status).toBe(404);
+
+    // Profile name update keeps student role unchanged
+    const renameUserRes = await request(app)
+      .patch("/api/users/me")
+      .set("Cookie", studentCookie)
+      .send({ name: "Updated Student Name" });
+    expect(renameUserRes.status).toBe(200);
+    expect(renameUserRes.body.name).toBe("Updated Student Name");
+    expect(renameUserRes.body.role).toBe("student");
   });
 });

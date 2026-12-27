@@ -170,4 +170,20 @@ describe("SettingsPage multi-currency selector", () => {
     expect(systemOption).toHaveAttribute("aria-checked", "true");
     expect(window.localStorage.getItem("spendify-theme")).toBe("system");
   });
+
+  it("rejects negative budget or daily limits and shows clear validation error", async () => {
+    const user = userEvent.setup();
+    renderSettingsPage();
+
+    const monthlyInput = await screen.findByLabelText(/Monthly Budget Cap/);
+    await user.clear(monthlyInput);
+    await user.type(monthlyInput, "-500");
+
+    await user.click(screen.getByRole("button", { name: /save preferences/i }));
+
+    expect(
+      await screen.findByText(/Enter a valid monthly budget cap/i),
+    ).toBeInTheDocument();
+    expect(mockUpdateMe).not.toHaveBeenCalled();
+  });
 });

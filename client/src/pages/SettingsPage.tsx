@@ -360,6 +360,7 @@ export function SettingsPage() {
       {/* Section 3 & 4: Currency, Limits, Campus & Notifications */}
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="lunar-card space-y-5 rounded-2xl p-6 sm:p-7"
       >
         {savedNotice ? (
