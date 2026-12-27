@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -8,10 +9,32 @@ import { AppShell } from "./components/layout/AppShell";
 import { MoonlightBackdrop } from "./components/layout/MoonlightBackdrop";
 import { queryClient } from "./lib/queryClient";
 import { AuthPage } from "./pages/AuthPage";
-import { BudgetsPage } from "./pages/BudgetsPage";
-import { DashboardPage } from "./pages/DashboardPage";
-import { SettingsPage } from "./pages/SettingsPage";
-import { TransactionsPage } from "./pages/TransactionsPage";
+
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
+);
+const TransactionsPage = lazy(() =>
+  import("./pages/TransactionsPage").then((m) => ({
+    default: m.TransactionsPage,
+  })),
+);
+const BudgetsPage = lazy(() =>
+  import("./pages/BudgetsPage").then((m) => ({ default: m.BudgetsPage })),
+);
+const SettingsPage = lazy(() =>
+  import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading page"
+      className="lunar-card h-56 animate-pulse rounded-2xl p-6"
+    />
+  );
+}
 
 export function App() {
   return (
@@ -26,10 +49,38 @@ export function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/transactions" element={<TransactionsPage />} />
-              <Route path="/budgets" element={<BudgetsPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <Suspense fallback={<RouteLoadingFallback />}>
+                    <DashboardPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/transactions"
+                element={
+                  <Suspense fallback={<RouteLoadingFallback />}>
+                    <TransactionsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/budgets"
+                element={
+                  <Suspense fallback={<RouteLoadingFallback />}>
+                    <BudgetsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <Suspense fallback={<RouteLoadingFallback />}>
+                    <SettingsPage />
+                  </Suspense>
+                }
+              />
             </Route>
           </Route>
 
