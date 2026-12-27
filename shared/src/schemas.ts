@@ -115,16 +115,21 @@ export const updateTransactionSchema = createTransactionSchema
   });
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
 
-export const transactionListQuerySchema = z.object({
-  search: z.string().trim().max(100).optional(),
-  type: transactionTypeSchema.optional(),
-  categoryId: z.string().uuid().optional(),
-  currencyCode: currencyCodeSchema.optional(),
-  from: z.string().regex(isoDateRegex).optional(),
-  to: z.string().regex(isoDateRegex).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
-});
+export const transactionListQuerySchema = z
+  .object({
+    search: z.string().trim().max(100).optional(),
+    type: transactionTypeSchema.optional(),
+    categoryId: z.string().uuid().optional(),
+    currencyCode: currencyCodeSchema.optional(),
+    from: z.string().regex(isoDateRegex).optional(),
+    to: z.string().regex(isoDateRegex).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, {
+    message: "From date must be on or before To date.",
+    path: ["from"],
+  });
 export type TransactionListQuery = z.infer<typeof transactionListQuerySchema>;
 
 export const notificationListQuerySchema = z.object({

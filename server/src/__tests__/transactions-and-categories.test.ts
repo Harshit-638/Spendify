@@ -212,6 +212,12 @@ describe("Day 1: Categories & Transactions Integration", () => {
     expect(searchRes.body.total).toBe(1);
     expect(searchRes.body.items[0].id).toBe(expId);
 
+    const badRange = await request(app)
+      .get("/api/transactions?from=2026-12-31&to=2026-12-01")
+      .set("Cookie", cookieA);
+    expect(badRange.status).toBe(400);
+    expect(badRange.body.error.code).toBe("VALIDATION_ERROR");
+
     const usdOnly = await request(app)
       .get("/api/transactions?currencyCode=USD")
       .set("Cookie", cookieA);
