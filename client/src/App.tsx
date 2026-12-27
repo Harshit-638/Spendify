@@ -22,6 +22,12 @@ const TransactionsPage = lazy(() =>
 const BudgetsPage = lazy(() =>
   import("./pages/BudgetsPage").then((m) => ({ default: m.BudgetsPage })),
 );
+const GoalsPage = lazy(() =>
+  import("./pages/GoalsPage").then((m) => ({ default: m.GoalsPage })),
+);
+const AnalyticsPage = lazy(() =>
+  import("./pages/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage })),
+);
 const SettingsPage = lazy(() =>
   import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
 );
@@ -72,6 +78,22 @@ export function App() {
                   element={
                     <Suspense fallback={<RouteLoadingFallback />}>
                       <BudgetsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/goals"
+                  element={
+                    <Suspense fallback={<RouteLoadingFallback />}>
+                      <GoalsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/analytics"
+                  element={
+                    <Suspense fallback={<RouteLoadingFallback />}>
+                      <AnalyticsPage />
                     </Suspense>
                   }
                 />
