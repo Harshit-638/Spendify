@@ -236,7 +236,9 @@ describe("DashboardPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("INR: ₹5,500")).toBeInTheDocument();
     expect(screen.getByText("USD: -$20")).toBeInTheDocument();
-    expect(screen.getByText("₹500 left")).toBeInTheDocument();
+    expect(screen.getAllByText("₹500 left").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Today's limit")).toBeInTheDocument();
+    expect(screen.getByText(/₹200.*₹500/)).toBeInTheDocument();
     expect(screen.getByText("Cloud Credits")).toBeInTheDocument();
     expect(screen.getByText(/-\$20/)).toBeInTheDocument();
     expect(screen.getByText(/27 Dec 2026/)).toBeInTheDocument();

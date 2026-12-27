@@ -1072,6 +1072,39 @@ export function DashboardPage() {
                 </div>
               </div>
             )}
+
+            {profile.dailyLimitMinor > 0 ? (
+              <div
+                className="mt-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs"
+                style={{
+                  borderColor: "var(--border-subtle)",
+                  backgroundColor: "var(--surface-elevated)",
+                }}
+              >
+                <span className="text-[var(--text-secondary)]">
+                  Today&apos;s limit
+                </span>
+                <span
+                  className="font-mono-num font-semibold"
+                  style={{
+                    color:
+                      preferredSummary.todaySpentMinor > profile.dailyLimitMinor
+                        ? "var(--negative)"
+                        : "var(--text-primary)",
+                  }}
+                >
+                  {formatMoneyMinor(
+                    preferredSummary.todaySpentMinor,
+                    preferredCurrency,
+                  )}{" "}
+                  /{" "}
+                  {formatMoneyMinor(
+                    profile.dailyLimitMinor,
+                    preferredCurrency,
+                  )}
+                </span>
+              </div>
+            ) : null}
           </div>
 
           {budgetDisplay ? (
