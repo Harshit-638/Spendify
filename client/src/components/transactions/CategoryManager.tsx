@@ -25,6 +25,7 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
   const [newCatColor, setNewCatColor] = useState<string>("#8B5CF6");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const createMutation = useMutation({
@@ -65,14 +66,17 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
   const deleteMutation = useMutation({
     mutationFn: spendifyApi.deleteCategory,
     onSuccess: async () => {
+      setConfirmDeleteId(null);
       setErrorMsg(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["categories"] }),
         queryClient.invalidateQueries({ queryKey: ["transactions"] }),
+        queryClient.invalidateQueries({ queryKey: ["budgets"] }),
         queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
       ]);
     },
     onError: (err) => {
+      setConfirmDeleteId(null);
       setErrorMsg(
         err instanceof Error ? err.message : "Could not delete category.",
       );
@@ -145,27 +149,54 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
         <span>{cat.name}</span>
         {!cat.isDefault ? (
           <span className="inline-flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                setEditingId(cat.id);
-                setEditingName(cat.name);
-                setErrorMsg(null);
-              }}
-              aria-label={`Rename category ${cat.name}`}
-              className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            >
-              <Pencil className="h-3 w-3" />
-            </button>
-            <button
-              type="button"
-              onClick={() => deleteMutation.mutate(cat.id)}
-              disabled={deleteMutation.isPending}
-              aria-label={`Delete category ${cat.name}`}
-              className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--negative)]"
-            >
-              <Trash2 className="h-3 w-3" />
-            </button>
+            {confirmDeleteId === cat.id ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => deleteMutation.mutate(cat.id)}
+                  disabled={deleteMutation.isPending}
+                  className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-white"
+                  style={{ backgroundColor: "var(--negative)" }}
+                >
+                  Confirm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteId(null)}
+                  className="rounded px-1 py-0.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmDeleteId(null);
+                    setEditingId(cat.id);
+                    setEditingName(cat.name);
+                    setErrorMsg(null);
+                  }}
+                  aria-label={`Rename category ${cat.name}`}
+                  className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <Pencil className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingId(null);
+                    setConfirmDeleteId(cat.id);
+                    setErrorMsg(null);
+                  }}
+                  aria-label={`Delete category ${cat.name}`}
+                  className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--negative)]"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </button>
+              </>
+            )}
           </span>
         ) : null}
       </span>
