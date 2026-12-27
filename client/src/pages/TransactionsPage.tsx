@@ -19,6 +19,7 @@ import {
 } from "@spendify/shared";
 import { TransactionModal } from "../components/transactions/TransactionModal";
 import { spendifyApi } from "../lib/api";
+import { formatDisplayDate } from "../lib/format";
 
 const CATEGORY_COLOR_SWATCHES = [
   "#8B5CF6",
@@ -528,8 +529,8 @@ export function TransactionsPage() {
                   </div>
 
                   <p className="text-xs text-slate-400">
-                    {tx.occurredOn} • {tx.paymentMethod.replace("_", " ")} •{" "}
-                    {tx.currencyCode}
+                    {formatDisplayDate(tx.occurredOn)} •{" "}
+                    {tx.paymentMethod.replace("_", " ")} • {tx.currencyCode}
                     {tx.note ? ` — ${tx.note}` : ""}
                   </p>
                 </div>

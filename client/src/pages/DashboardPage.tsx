@@ -30,6 +30,7 @@ import {
 import { TransactionModal } from "../components/transactions/TransactionModal";
 import { spendifyApi } from "../lib/api";
 import { useSession } from "../lib/auth-client";
+import { formatDisplayDate } from "../lib/format";
 
 function formatShortMonth(yyyyMm: string): string {
   const [yearStr, monthStr] = yyyyMm.split("-");
@@ -377,6 +378,12 @@ export function DashboardPage() {
                   axisLine={false}
                 />
                 <Tooltip
+                  formatter={(value) =>
+                    formatMoneyMinor(
+                      Math.round(Number(value ?? 0) * activeCurrencyMeta.minorFactor),
+                      activeCurrency,
+                    )
+                  }
                   contentStyle={{
                     backgroundColor: "#0b1120",
                     border: "1px solid rgba(148,163,184,0.2)",
@@ -630,8 +637,8 @@ export function DashboardPage() {
                       {tx.title}
                     </p>
                     <p className="text-slate-400">
-                      {tx.categoryName || "General"} • {tx.occurredOn} •{" "}
-                      {tx.currencyCode}
+                      {tx.categoryName || "General"} •{" "}
+                      {formatDisplayDate(tx.occurredOn)} • {tx.currencyCode}
                     </p>
                   </div>
                   <span

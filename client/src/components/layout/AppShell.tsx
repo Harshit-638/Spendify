@@ -13,6 +13,7 @@ import {
 import { BrandMark } from "../BrandMark";
 import { spendifyApi } from "../../lib/api";
 import { signOut, useSession } from "../../lib/auth-client";
+import { formatRelativeTime } from "../../lib/format";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -255,6 +256,9 @@ export function AppShell() {
                           ) : null}
                         </div>
                         <p className="mt-1 leading-relaxed">{item.message}</p>
+                        <p className="mt-1.5 text-[10px] text-slate-500">
+                          {formatRelativeTime(item.createdAt)}
+                        </p>
                       </li>
                     ))}
                   </ul>
