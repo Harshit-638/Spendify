@@ -20,6 +20,7 @@ import {
   getCurrentMonthYYYYMM,
   listBudgetsForMonth,
 } from "../budgets/budgets.service.js";
+import { evaluateDueDateNotifications } from "../borrowLend/borrowLend.routes.js";
 
 function toIsoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -44,6 +45,7 @@ function createEmptySummary(currencyCode: CurrencyCode): CurrencySummary {
 export async function getDashboardOverview(
   authUser: AuthenticatedUser,
 ): Promise<DashboardOverview> {
+  await evaluateDueDateNotifications(authUser.id);
   const now = new Date();
   const todayIso = toIsoDate(now);
   const monthStartIso = toIsoDate(

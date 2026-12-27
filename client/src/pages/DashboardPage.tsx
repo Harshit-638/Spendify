@@ -1448,6 +1448,38 @@ export function DashboardPage() {
               })}
             </div>
           </div>
+
+          {preferredSummary.totalLentOpenMinor > 0 ||
+          preferredSummary.totalBorrowedOpenMinor > 0 ? (
+            <Link
+              to="/borrow-lend"
+              className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition-colors hover:border-[var(--border-strong)]"
+              style={{
+                borderColor: "var(--border-subtle)",
+                backgroundColor: "var(--surface-elevated)",
+              }}
+            >
+              <span className="font-medium text-[var(--text-secondary)]">
+                Borrow &amp; Lend ({preferredCurrency})
+              </span>
+              <span className="font-mono-num text-[var(--text-primary)]">
+                Lent:{" "}
+                <strong className="text-[var(--positive)]">
+                  {formatMoneyMinor(
+                    preferredSummary.totalLentOpenMinor,
+                    preferredCurrency,
+                  )}
+                </strong>
+                {" • "}Owe:{" "}
+                <strong className="text-[var(--negative)]">
+                  {formatMoneyMinor(
+                    preferredSummary.totalBorrowedOpenMinor,
+                    preferredCurrency,
+                  )}
+                </strong>
+              </span>
+            </Link>
+          ) : null}
         </section>
       </div>
 

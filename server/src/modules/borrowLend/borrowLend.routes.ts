@@ -68,7 +68,9 @@ function toBorrowLendItem(
   };
 }
 
-async function evaluateDueDateNotifications(userId: string): Promise<void> {
+export async function evaluateDueDateNotifications(
+  userId: string,
+): Promise<void> {
   const [prefs] = await db
     .select({ notifyDebtReminders: userPreferences.notifyDebtReminders })
     .from(userPreferences)
