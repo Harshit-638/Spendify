@@ -8,6 +8,7 @@ const mockGetMe = vi.fn();
 const mockGetCategories = vi.fn();
 const mockGetBudgets = vi.fn();
 const mockCreateBudget = vi.fn();
+const mockCopyBudgets = vi.fn();
 
 vi.mock("../lib/api", () => ({
   spendifyApi: {
@@ -17,6 +18,7 @@ vi.mock("../lib/api", () => ({
     createBudget: (input: unknown) => mockCreateBudget(input),
     updateBudget: vi.fn(),
     deleteBudget: vi.fn(),
+    copyBudgets: (input: unknown) => mockCopyBudgets(input),
   },
 }));
 
@@ -71,6 +73,7 @@ describe("BudgetsPage", () => {
       ],
     });
     mockCreateBudget.mockResolvedValue({ id: "b2" });
+    mockCopyBudgets.mockResolvedValue({ copiedCount: 1, items: [] });
   });
 
   it("renders budget progress, remaining amount, and warning badge", async () => {
@@ -91,6 +94,7 @@ describe("BudgetsPage", () => {
 
     await screen.findByRole("dialog", { name: "Set monthly budget" });
     await user.type(screen.getByLabelText(/Limit/), "10000");
+    expect(screen.getByText(/₹8,000/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Create Budget" }));
 
     await waitFor(() => {
@@ -102,6 +106,42 @@ describe("BudgetsPage", () => {
           alertThresholdPct: 80,
         }),
       );
+    });
+  });
+
+  it("displays over-budget state and copies previous month budgets", async () => {
+    const user = userEvent.setup();
+    mockGetBudgets.mockResolvedValueOnce({
+      month: "2026-12",
+      items: [
+        {
+          id: "b-over",
+          categoryId: null,
+          categoryName: "Overall Monthly Budget",
+          categoryColor: "#8B5CF6",
+          month: "2026-12",
+          currencyCode: "INR",
+          limitMinor: 100000,
+          spentMinor: 120000,
+          remainingMinor: -20000,
+          percentage: 120,
+          alertThresholdPct: 80,
+          status: "exceeded",
+        },
+      ],
+    });
+
+    renderBudgetsPage();
+
+    expect(await screen.findByText("Over budget")).toBeInTheDocument();
+    expect(screen.getByText("₹200 over limit")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Copy \d{4}-\d{2}/ }));
+    await waitFor(() => {
+      expect(mockCopyBudgets).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByText(/Copied 1 budget from \d{4}-\d{2}\./),
+      ).toBeInTheDocument();
     });
   });
 });
