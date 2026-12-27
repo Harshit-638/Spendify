@@ -162,6 +162,8 @@ export function TransactionModal({
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["transactions"] }),
         queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
+        queryClient.invalidateQueries({ queryKey: ["budgets"] }),
+        queryClient.invalidateQueries({ queryKey: ["notifications"] }),
       ]);
       onClose();
     },
@@ -321,9 +323,13 @@ export function TransactionModal({
               <select
                 id={currencyId}
                 value={currencyCode}
-                onChange={(e) =>
-                  setCurrencyCode(e.target.value as CurrencyCode)
-                }
+                onChange={(e) => {
+                  const nextCode = e.target.value as CurrencyCode;
+                  setCurrencyCode(nextCode);
+                  if (CURRENCY_META[nextCode].decimals === 0) {
+                    setAmountText((prev) => prev.split(".")[0] || "");
+                  }
+                }}
                 className="spendify-input min-h-12 w-full rounded-xl px-3.5 text-base focus:outline-none"
               >
                 {CURRENCY_LIST.map((item) => (
