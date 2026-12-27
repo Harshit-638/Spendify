@@ -8,6 +8,8 @@ const mockGetMe = vi.fn();
 const mockGetCategories = vi.fn();
 const mockGetTransactions = vi.fn();
 const mockCreateTransaction = vi.fn();
+const mockDeleteTransaction = vi.fn();
+const mockCreateCategory = vi.fn();
 
 vi.mock("../lib/api", () => ({
   spendifyApi: {
@@ -16,8 +18,9 @@ vi.mock("../lib/api", () => ({
     getTransactions: (q: unknown) => mockGetTransactions(q),
     createTransaction: (input: unknown) => mockCreateTransaction(input),
     updateTransaction: vi.fn(),
-    deleteTransaction: vi.fn(),
-    createCategory: vi.fn(),
+    deleteTransaction: (id: string) => mockDeleteTransaction(id),
+    createCategory: (input: unknown) => mockCreateCategory(input),
+    updateCategory: vi.fn(),
     deleteCategory: vi.fn(),
   },
 }));
@@ -99,6 +102,15 @@ describe("TransactionsPage", () => {
       totalPages: 1,
     });
     mockCreateTransaction.mockResolvedValue({ id: "tx-3" });
+    mockDeleteTransaction.mockResolvedValue({ ok: true, id: "tx-1" });
+    mockCreateCategory.mockResolvedValue({
+      id: "33333333-3333-4333-8333-333333333333",
+      name: "Lab Kit",
+      type: "expense",
+      icon: "tag",
+      color: "#8B5CF6",
+      isDefault: false,
+    });
   });
 
   it("renders multi-currency transactions and triggers search filter", async () => {
@@ -145,6 +157,43 @@ describe("TransactionsPage", () => {
           currencyCode: "INR",
           amountMinor: 4550,
         }),
+      );
+    });
+  });
+
+  it("validates invalid date ranges, confirms inline delete, and adds a custom category", async () => {
+    const user = userEvent.setup();
+    renderTransactionsPage();
+
+    await screen.findByText("Mess Lunch");
+
+    await user.type(screen.getByLabelText("From date"), "2026-12-30");
+    await user.type(screen.getByLabelText("To date"), "2026-12-01");
+
+    expect(
+      await screen.findByText("From date must be on or before To date."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reset (2)" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Reset (2)" }));
+    expect(
+      screen.queryByText("From date must be on or before To date."),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Delete Mess Lunch" }));
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+
+    await waitFor(() => {
+      expect(mockDeleteTransaction).toHaveBeenCalledWith("tx-1");
+    });
+
+    await user.click(screen.getByRole("button", { name: "Categories" }));
+    await user.type(screen.getByLabelText("New Category Name"), "Lab Kit");
+    await user.click(screen.getByRole("button", { name: "Add Category" }));
+
+    await waitFor(() => {
+      expect(mockCreateCategory).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "Lab Kit", type: "expense" }),
       );
     });
   });
