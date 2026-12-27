@@ -4,23 +4,38 @@
 
 ## Features
 
-- **Authentication & Security**: Email/password registration and login, optional Google OAuth, DB-backed sessions via Better Auth, user-scoped SQL queries, and Zod validation.
-- **Transactions & Categories**: Add, edit, and delete income and expense entries; search by keyword; filter by type, category, currency, or date range; manage custom student categories alongside seeded defaults.
-- **Monthly Budgets & Alerts**: Set overall or category-specific monthly budgets, monitor progress bars and remaining balances, and receive automatic threshold (80% warning) and over-budget alerts.
-- **Multi-Currency Support**: Supports `INR`, `USD`, `EUR`, `GBP`, `AED`, `CAD`, and `JPY` with `Intl.NumberFormat`, exact integer minor-unit math, preserved historical record currencies, and separate per-currency totals when exchange rates are unavailable.
-- **Moonlight Dashboard**: Midnight navy UI with subtle stars, monthly cashflow trend chart, category breakdown, daily spending limit tracker, recent transactions, notifications popover, and responsive mobile bottom navigation.
+- **Authentication & Security**: Email/password registration and login, optional Google OAuth, DB-backed sessions via Better Auth, user-scoped SQL queries, Helmet security headers, rate limiting, and Zod validation.
+- **Transactions & Categories**: Add, edit, and delete income and expense entries; search by keyword; filter by type, category, currency, or date range; export filtered views to CSV; create, rename, and delete custom student categories (protected when linked to active budgets).
+- **Monthly Budgets & Alerts**: Set overall or category-specific monthly budgets, copy previous month's budgets, monitor progress bars and remaining balances, and receive automatic threshold (80% warning) and over-budget alerts.
+- **Multi-Currency Support**: Supports `INR`, `USD`, `EUR`, `GBP`, `AED`, `CAD`, and `JPY` with `Intl.NumberFormat`, exact integer minor-unit math, preserved historical record currencies, and separate per-currency totals when live exchange rates are unavailable.
+- **Moonlight Dashboard**: Midnight navy UI with subtle stars and reduced-motion support, monthly cashflow trend chart, category breakdown, daily spending limit tracker, recent transactions, notifications popover, and responsive mobile bottom navigation.
 
 ## Technology Stack
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, React Router, Recharts, Lucide Icons
+- **Frontend**: React 19, TypeScript, Vite (route-split chunks), Tailwind CSS v4, TanStack Query, React Router, Recharts, Lucide Icons
 - **Backend**: Node.js, Express, TypeScript, Better Auth, Drizzle ORM, `pg` (`node-postgres`), Helmet, CORS, Express Rate Limit, Zod
 - **Database**: Neon PostgreSQL (Free Tier — pooled `DATABASE_URL` for runtime queries, direct `DATABASE_URL_UNPOOLED` for migrations)
 - **Testing**: Vitest, Supertest, Testing Library
 
-## Local Setup
+## Environment Variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Neon pooled (`-pooler`) PostgreSQL connection string for runtime queries |
+| `DATABASE_URL_UNPOOLED` | Migrations | Neon direct PostgreSQL connection string for `drizzle-kit` migrations |
+| `BETTER_AUTH_SECRET` | Yes | 32+ character random secret for signing sessions |
+| `BETTER_AUTH_URL` | Prod/Dev | Public API base URL (defaults to `RENDER_EXTERNAL_URL` on Render or `http://localhost:4000`) |
+| `CLIENT_ORIGIN` | Prod/Dev | Allowed frontend origin for CORS & trusted origins (defaults to `RENDER_EXTERNAL_URL` or `http://localhost:5173`) |
+| `PORT` | No | Express server port (defaults to `4000`) |
+| `NODE_ENV` | No | `development`, `test`, or `production` |
+| `GOOGLE_CLIENT_ID` | Optional | Google Cloud OAuth 2.0 client ID |
+| `GOOGLE_CLIENT_SECRET` | Optional | Google Cloud OAuth 2.0 client secret |
+| `VITE_API_URL` | Optional | Frontend API origin override (leave blank when using Vite proxy or single-service hosting) |
+
+## Local Setup & Demo Walkthrough
 
 1. Copy `.env.example` to `.env.local` (or run `neon env pull` if linked with the Neon CLI). Never commit `.env` or `.env.local`.
-2. Set `BETTER_AUTH_SECRET` (32+ characters) and optional `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+2. Set `BETTER_AUTH_SECRET` (32+ characters) and optional Google OAuth credentials.
 3. Install dependencies:
    ```bash
    npm install
@@ -34,6 +49,22 @@
    ```bash
    npm run dev
    ```
+6. **Quick Demo Flow**:
+   - Register a new student account on `/register`.
+   - Open **Transactions** to log an allowance (`Income`) and hostel/mess expenses (`Expense`) in `INR` or `USD`, test search/filters, and try **Export CSV**.
+   - Open **Budgets** to create a monthly category budget, view spent/remaining progress, and test **Copy YYYY-MM** for the next month.
+   - Open **Settings** to switch your preferred display currency (for example `INR`, `USD`, or `JPY`) and set your daily spending guardrail.
+
+## Core API Endpoints
+
+- `GET /api/health` — Database and service health check
+- `GET /api/config/auth` & `/api/auth/*` — Better Auth session, email/password, and Google OAuth handlers
+- `GET / PATCH /api/users/me` — Authenticated student profile, currency, limits, and notification preferences
+- `GET / POST / PATCH / DELETE /api/categories` — Default and user-owned categories
+- `GET / POST / PATCH / DELETE /api/transactions` — Paginated, filtered transactions ledger
+- `GET / POST / PATCH / DELETE /api/budgets` & `POST /api/budgets/copy` — Monthly budgets, spent/remaining calculation, and month cloning
+- `GET /api/dashboard/overview` — Multi-currency summary, 6-month trend, category breakdown, and active budgets
+- `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `POST /api/notifications/read-all` — Persistent budget & system notifications
 
 ## Production Build & Single-Service Deployment (Render Free Tier)
 
@@ -44,13 +75,7 @@ Spendify runs as a single Node.js service in production: Express serves `/api/*`
    - **Build Command**: `npm install && npm run build`
    - **Start Command**: `npm start`
    - **Health Check Path**: `/api/health`
-3. Configure environment variables in Render:
-   - `NODE_ENV=production`
-   - `DATABASE_URL` (your Neon pooled `-pooler` connection string)
-   - `DATABASE_URL_UNPOOLED` (your Neon direct connection string, for running `npm run db:migrate`)
-   - `BETTER_AUTH_SECRET` (random 32+ character string, auto-generated by `render.yaml`)
-   - `BETTER_AUTH_URL` and `CLIENT_ORIGIN` (optional on Render; defaults automatically to `RENDER_EXTERNAL_URL`)
-   - Optional Google OAuth: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (set callback URL in Google Cloud Console to `https://<your-render-domain>/api/auth/callback/google`)
+3. Configure environment variables in Render (`NODE_ENV=production`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, and optional `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`).
 4. Ensure migrations (`npm run db:migrate`) and initial category seeding (`npm run db:seed`) have been run against your Neon database.
 
 ## Scripts
