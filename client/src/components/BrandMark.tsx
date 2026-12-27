@@ -10,26 +10,57 @@ export function BrandMark({ className = "h-8 w-8" }: { className?: string }) {
         width="36"
         height="36"
         rx="10"
-        fill="url(#spendify-brand-bg)"
-        stroke="rgba(139,92,246,0.4)"
+        fill="url(#spendify-aurora-bg)"
+        stroke="rgba(34, 229, 155, 0.42)"
+      />
+      {/* Glowing emerald sprout / leaves matching Spendify visual identity */}
+      <path
+        d="M18 27V15"
+        stroke="#22E59B"
+        strokeWidth="2.2"
+        strokeLinecap="round"
       />
       <path
-        d="M22.8 11.2a7.5 7.5 0 1 0 2 11.7 6.2 6.2 0 0 1-2-11.7Z"
-        fill="#F8FAFC"
+        d="M18 19C13.8 19 10.6 15.8 10.6 11.4C14.8 11.4 18 14.2 18 19Z"
+        fill="url(#spendify-leaf-left)"
       />
-      <circle cx="24.5" cy="11.5" r="1.45" fill="#34D399" />
-      <circle cx="12.2" cy="12.2" r="0.95" fill="#C4B5FD" />
+      <path
+        d="M18 16.5C22.4 16.5 25.8 13.1 25.8 8.6C21.3 8.6 18 11.8 18 16.5Z"
+        fill="url(#spendify-leaf-right)"
+      />
       <defs>
         <linearGradient
-          id="spendify-brand-bg"
+          id="spendify-aurora-bg"
           x1="0"
           y1="0"
           x2="36"
           y2="36"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#4338CA" />
-          <stop offset="1" stopColor="#1E1B4B" />
+          <stop stopColor="#082433" />
+          <stop offset="1" stopColor="#04111E" />
+        </linearGradient>
+        <linearGradient
+          id="spendify-leaf-left"
+          x1="10.6"
+          y1="11.4"
+          x2="18"
+          y2="19"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#34D399" />
+          <stop offset="1" stopColor="#10B981" />
+        </linearGradient>
+        <linearGradient
+          id="spendify-leaf-right"
+          x1="18"
+          y1="16.5"
+          x2="25.8"
+          y2="8.6"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#22E59B" />
+          <stop offset="1" stopColor="#38BDF8" />
         </linearGradient>
       </defs>
     </svg>

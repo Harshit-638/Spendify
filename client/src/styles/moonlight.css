@@ -4,60 +4,64 @@
 
 /*
  * Spendify Master Visual Design Tokens
- * Nature Meets Finance: Moonlight Galaxy (dark) × Sunrise & Sunset Nature (light)
+ * Moonlight Galaxy (dark) × Sunrise & Sunset Nature (light)
  */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #060914;
-  --bg-subtle: #0c1326;
-  --bg-midnight: #060914;
-  --bg-navy: #0b1120;
+  --bg-canvas: #040c17;
+  --bg-subtle: #081626;
+  --bg-midnight: #040c17;
+  --bg-navy: #071524;
 
-  --surface-card: rgba(15, 23, 42, 0.86);
-  --surface-card-strong: #101930;
-  --surface-lunar: rgba(15, 23, 42, 0.86);
-  --surface-elevated: rgba(24, 34, 62, 0.88);
-  --surface-topbar: rgba(7, 11, 24, 0.84);
-  --surface-input: rgba(8, 13, 28, 0.9);
-  --surface-hover: rgba(34, 46, 82, 0.65);
+  --surface-card: rgba(7, 22, 37, 0.56);
+  --surface-card-strong: rgba(8, 25, 42, 0.92);
+  --surface-lunar: rgba(7, 22, 37, 0.56);
+  --surface-elevated: rgba(10, 30, 49, 0.68);
+  --surface-topbar: rgba(4, 15, 26, 0.72);
+  --surface-input: rgba(6, 17, 30, 0.86);
+  --surface-hover: rgba(20, 56, 78, 0.52);
 
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
 
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --border-starlight: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(167, 139, 250, 0.38);
+  --border-subtle: rgba(45, 212, 191, 0.28);
+  --border-starlight: rgba(45, 212, 191, 0.28);
+  --border-strong: rgba(34, 229, 155, 0.55);
 
-  --accent-primary: #8b5cf6;
-  --accent-primary-hover: #7c3aed;
-  --accent-primary-soft: rgba(139, 92, 246, 0.16);
-  --accent-violet: #8b5cf6;
+  --accent-primary: #22e59b;
+  --accent-primary-hover: #14f195;
+  --accent-primary-soft: rgba(34, 229, 155, 0.16);
+  --accent-violet: #22e59b;
 
-  --accent-secondary: #60a5fa;
-  --accent-secondary-soft: rgba(96, 165, 250, 0.15);
-  --accent-blue: #60a5fa;
+  --btn-primary-bg: #1af09a;
+  --btn-primary-hover: #3af5a8;
+  --btn-primary-text: #031911;
 
-  --positive: #34d399;
-  --positive-soft: rgba(52, 211, 153, 0.14);
-  --accent-mint: #34d399;
+  --accent-secondary: #38bdf8;
+  --accent-secondary-soft: rgba(56, 189, 248, 0.16);
+  --accent-blue: #38bdf8;
+
+  --positive: #22e59b;
+  --positive-soft: rgba(34, 229, 155, 0.15);
+  --accent-mint: #22e59b;
 
   --negative: #fb7185;
-  --negative-soft: rgba(251, 113, 133, 0.14);
+  --negative-soft: rgba(251, 113, 133, 0.15);
 
   --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.14);
+  --warning-soft: rgba(251, 191, 36, 0.15);
 
-  --card-shadow: 0 12px 30px -14px rgba(2, 6, 23, 0.62);
-  --card-shadow-hover: 0 16px 36px -14px rgba(15, 10, 45, 0.72);
-  --focus-ring: rgba(167, 139, 250, 0.55);
+  --card-shadow: 0 12px 32px -12px rgba(2, 10, 20, 0.65);
+  --card-shadow-hover: 0 16px 38px -12px rgba(16, 185, 129, 0.18);
+  --focus-ring: rgba(34, 229, 155, 0.58);
 
   --chart-grid: rgba(148, 163, 184, 0.14);
   --chart-axis: #94a3b8;
-  --chart-tooltip-bg: #0f172a;
-  --chart-tooltip-border: rgba(167, 139, 250, 0.28);
+  --chart-tooltip-bg: #081829;
+  --chart-tooltip-border: rgba(45, 212, 191, 0.34);
 }
 
 [data-theme="light"] {
@@ -68,9 +72,9 @@
   --bg-midnight: #faf6f0;
   --bg-navy: #f3ebe0;
 
-  --surface-card: #ffffff;
+  --surface-card: rgba(255, 255, 255, 0.92);
   --surface-card-strong: #ffffff;
-  --surface-lunar: #ffffff;
+  --surface-lunar: rgba(255, 255, 255, 0.92);
   --surface-elevated: #faf4ec;
   --surface-topbar: rgba(250, 246, 240, 0.9);
   --surface-input: #ffffff;
@@ -88,6 +92,10 @@
   --accent-primary-hover: #5b38eb;
   --accent-primary-soft: rgba(109, 74, 255, 0.1);
   --accent-violet: #6d4aff;
+
+  --btn-primary-bg: #6d4aff;
+  --btn-primary-hover: #5b38eb;
+  --btn-primary-text: #ffffff;
 
   --accent-secondary: #d96b27;
   --accent-secondary-soft: rgba(217, 107, 39, 0.11);
@@ -114,8 +122,7 @@
 }
 
 @layer base {
-  html,
-  body {
+  html {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -123,6 +130,13 @@
     transition:
       background-color 200ms ease,
       color 200ms ease;
+  }
+
+  body {
+    background-color: transparent;
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
   }
 
   ::selection {
@@ -157,14 +171,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Primary shared card surface used across Moonlight Galaxy & Sunrise Nature */
+/* Primary shared glass card surface */
 .lunar-card,
 .spendify-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--card-shadow);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    var(--card-shadow),
+    inset 0 1px 0 rgba(94, 234, 212, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .lunar-card-interactive,
@@ -202,12 +218,12 @@
 }
 
 .spendify-btn-primary {
-  background-color: var(--accent-primary);
-  color: #ffffff;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .spendify-btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-primary-hover);
+  background-color: var(--btn-primary-hover);
 }
 
 .spendify-btn-secondary {
@@ -242,7 +258,7 @@
   background: #ffffff;
   box-shadow:
     0 0 8px 2px rgba(248, 250, 252, 0.95),
-    0 0 18px 4px rgba(167, 139, 250, 0.7);
+    0 0 18px 4px rgba(56, 189, 248, 0.72);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -326,7 +342,7 @@
     opacity: 0.85;
   }
   100% {
-    transform: translate3d(-20px, 10px, 0) scale(1.04);
+    transform: translate3d(-18px, 8px, 0) scale(1.04);
     opacity: 1;
   }
 }

@@ -116,7 +116,7 @@ describe("DashboardPage", () => {
 
     await user.click(screen.getByRole("button", { name: /retry/i }));
     expect(
-      await screen.findByText("Riya's Moonlight Overview"),
+      await screen.findByText(/Good (Morning|Afternoon|Evening), Riya!/i),
     ).toBeInTheDocument();
   });
 
@@ -238,7 +238,7 @@ describe("DashboardPage", () => {
     expect(screen.getByText("USD: -$20")).toBeInTheDocument();
     expect(screen.getByText("₹500 left")).toBeInTheDocument();
     expect(screen.getByText("Cloud Credits")).toBeInTheDocument();
-    expect(screen.getByText("-$20")).toBeInTheDocument();
+    expect(screen.getByText(/-\$20/)).toBeInTheDocument();
     expect(screen.getByText(/27 Dec 2026/)).toBeInTheDocument();
   });
 });

@@ -6,7 +6,7 @@ import {
   BarChart3,
   Bell,
   ChevronDown,
-  LayoutDashboard,
+  Home,
   LogOut,
   Moon,
   Settings,
@@ -21,7 +21,7 @@ import { signOut, useSession } from "../../lib/auth-client";
 import { useTheme } from "../../lib/theme-context";
 
 const DESKTOP_NAV_ITEMS = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Dashboard", icon: Home },
   { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { to: "/budgets", label: "Budgets", icon: Wallet },
   { to: "/goals", label: "Savings Goals", icon: Target },
@@ -29,7 +29,7 @@ const DESKTOP_NAV_ITEMS = [
 ] as const;
 
 const MOBILE_NAV_ITEMS = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Dashboard", icon: Home },
   { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { to: "/budgets", label: "Budgets", icon: Wallet },
   { to: "/settings", label: "Settings", icon: Settings },
@@ -122,25 +122,19 @@ export function AppShell() {
   const userName = session?.user?.name || overview?.profile.name || "Student";
   const userEmail = session?.user?.email || overview?.profile.email || "";
   const preferredCurrency = overview?.profile.currencyCode ?? "INR";
-  const userInitials = userName
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-
+  const userInitial = (userName.trim()[0] ?? "S").toUpperCase();
   const isDark = resolvedTheme === "dark";
 
   return (
-    <div className="min-h-dvh pb-24 md:pb-12">
+    <div className="min-h-dvh pb-24 md:pb-10">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[var(--btn-primary-bg)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[var(--btn-primary-text)]"
       >
         Skip to main content
       </a>
 
-      {/* Unified Sticky Top Navigation Bar */}
+      {/* Unified Top Navigation Bar matching Spendify Reference */}
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
@@ -149,91 +143,81 @@ export function AppShell() {
         }}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:gap-4 lg:px-8">
-          {/* Left: Brand + Primary Desktop Navigation */}
-          <div className="flex shrink-0 items-center gap-3 lg:gap-6">
-            <NavLink
-              to="/dashboard"
-              className="flex shrink-0 items-center gap-2.5 rounded-xl"
-            >
-              <BrandMark className="h-9 w-9 shrink-0" />
-              <div className="leading-tight">
-                <span className="block text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                  Spendify
-                </span>
-                <span className="hidden text-[11px] text-[var(--text-muted)] 2xl:block">
-                  Track Smart. Spend Better.
-                </span>
-              </div>
-            </NavLink>
+          {/* Left: Brand Logo + Tagline */}
+          <NavLink
+            to="/dashboard"
+            className="flex shrink-0 items-center gap-2 rounded-xl"
+          >
+            <BrandMark className="h-8 w-8 shrink-0 lg:h-9 lg:w-9" />
+            <div className="leading-tight">
+              <span className="block text-sm font-semibold tracking-tight text-[var(--text-primary)] lg:text-base">
+                Spendify
+              </span>
+              <span className="hidden text-[11px] text-[var(--text-muted)] lg:block">
+                Track Smart. Spend Better.
+              </span>
+            </div>
+          </NavLink>
 
-            <nav aria-label="Primary" className="hidden shrink-0 md:block">
-              <ul className="flex items-center gap-0.5 lg:gap-1">
-                {DESKTOP_NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <li key={item.to} className="shrink-0">
-                      <NavLink
-                        to={item.to}
-                        className={({ isActive }) =>
-                          `relative flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition-colors lg:px-3 lg:text-sm ${
-                            isActive
-                              ? "text-[var(--text-primary)]"
-                              : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-                          }`
-                        }
-                        style={({ isActive }) =>
+          {/* Center: Horizontal Primary Navigation */}
+          <nav aria-label="Primary" className="hidden shrink-0 md:block">
+            <ul className="flex items-center gap-0.5 lg:gap-2">
+              {DESKTOP_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.to} className="shrink-0">
+                    <NavLink
+                      to={item.to}
+                      className={({ isActive }) =>
+                        `flex items-center gap-2 whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium transition-colors lg:px-3.5 lg:py-2 lg:text-sm ${
                           isActive
-                            ? {
-                                backgroundColor: "var(--accent-primary-soft)",
-                                boxShadow:
-                                  "inset 0 0 0 1px var(--border-strong)",
-                              }
-                            : undefined
-                        }
-                      >
-                        {({ isActive }) => (
-                          <>
-                            <Icon
-                              className="hidden h-4 w-4 shrink-0 xl:block"
-                              style={{
-                                color: isActive
-                                  ? "var(--accent-primary)"
-                                  : "var(--text-muted)",
-                              }}
-                              strokeWidth={1.85}
-                            />
-                            <span>
-                              {item.to === "/goals" ? (
-                                <>
-                                  <span className="hidden lg:inline">
-                                    Savings{" "}
-                                  </span>
-                                  Goals
-                                </>
-                              ) : (
-                                item.label
-                              )}
-                            </span>
-                            {isActive ? (
-                              <span
-                                aria-hidden="true"
-                                className="absolute inset-x-3 -bottom-px h-0.5 rounded-full"
-                                style={{
-                                  backgroundColor: "var(--accent-primary)",
-                                }}
-                              />
-                            ) : null}
-                          </>
-                        )}
-                      </NavLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          </div>
+                            ? "text-[var(--text-primary)]"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                        }`
+                      }
+                      style={({ isActive }) =>
+                        isActive
+                          ? {
+                              backgroundColor: "var(--accent-primary-soft)",
+                              boxShadow:
+                                "inset 0 0 0 1px var(--border-strong)",
+                            }
+                          : undefined
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <Icon
+                            className="hidden h-4 w-4 shrink-0 xl:block"
+                            style={{
+                              color: isActive
+                                ? "var(--accent-primary)"
+                                : "var(--text-muted)",
+                            }}
+                            strokeWidth={1.85}
+                          />
+                          <span>
+                            {item.to === "/goals" ? (
+                              <>
+                                <span className="hidden lg:inline">
+                                  Savings{" "}
+                                </span>
+                                Goals
+                              </>
+                            ) : (
+                              item.label
+                            )}
+                          </span>
+                        </>
+                      )}
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-          {/* Right Controls: Notifications, Theme Switcher, Profile Menu, Sign out */}
+          {/* Right Controls: Bell, Capsule Theme Switcher, Avatar Dropdown, Sign out */}
           <div
             ref={headerMenuRef}
             className="relative flex shrink-0 items-center gap-1.5 sm:gap-2"
@@ -246,14 +230,14 @@ export function AppShell() {
               }}
               aria-expanded={notifOpen}
               aria-label={`Notifications (${unreadCount} unread)`}
-              className="spendify-btn-secondary relative flex h-10 w-10 items-center justify-center rounded-xl"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
             >
-              <Bell className="h-4 w-4" strokeWidth={1.8} />
+              <Bell className="h-4 w-4" strokeWidth={1.85} />
               {unreadCount > 0 ? (
                 <span
-                  className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full px-1 py-0.5 font-mono-num text-[10px] font-semibold leading-none text-white"
+                  className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full px-1 py-0.5 font-mono-num text-[10px] font-semibold leading-none text-white"
                   style={{
-                    backgroundColor: "var(--accent-primary)",
+                    backgroundColor: "var(--negative)",
                     boxShadow: "0 0 0 2px var(--bg-canvas)",
                   }}
                 >
@@ -262,6 +246,7 @@ export function AppShell() {
               ) : null}
             </button>
 
+            {/* Capsule Theme Switcher matching screenshot */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -275,21 +260,41 @@ export function AppShell() {
                   ? "Switch to Sunrise & Sunset Nature"
                   : "Switch to Moonlight Galaxy"
               }
-              className="spendify-btn-secondary flex h-10 items-center gap-2 rounded-xl px-2.5 text-xs font-medium"
+              className="flex h-9 items-center gap-1.5 rounded-full border px-1.5 text-xs"
+              style={{
+                borderColor: "var(--border-strong)",
+                backgroundColor: "var(--surface-elevated)",
+              }}
             >
-              {isDark ? (
-                <Sun className="h-4 w-4 text-amber-300" strokeWidth={1.85} />
-              ) : (
-                <Moon
-                  className="h-4 w-4 text-[var(--accent-primary)]"
-                  strokeWidth={1.85}
-                />
-              )}
-              <span className="hidden 2xl:inline text-[var(--text-secondary)]">
-                {isDark ? "Moonlight" : "Sunrise"}
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-full transition-colors"
+                style={
+                  isDark
+                    ? {
+                        backgroundColor: "var(--accent-primary-soft)",
+                        color: "var(--accent-primary)",
+                      }
+                    : { color: "var(--text-muted)" }
+                }
+              >
+                <Moon className="h-3.5 w-3.5" strokeWidth={2} />
+              </span>
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-full transition-colors"
+                style={
+                  !isDark
+                    ? {
+                        backgroundColor: "var(--accent-primary-soft)",
+                        color: "var(--accent-primary)",
+                      }
+                    : { color: "var(--text-muted)" }
+                }
+              >
+                <Sun className="h-3.5 w-3.5" strokeWidth={2} />
               </span>
             </button>
 
+            {/* Circular Avatar + Chevron Profile Menu */}
             <button
               type="button"
               onClick={() => {
@@ -298,34 +303,33 @@ export function AppShell() {
               }}
               aria-expanded={profileOpen}
               aria-label="Profile menu"
-              className="spendify-btn-secondary flex h-10 items-center gap-2 rounded-xl px-2 sm:px-2.5"
+              className="flex h-9 items-center gap-1 rounded-full pl-0.5 pr-1.5 hover:bg-[var(--surface-hover)]"
             >
               <span
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-xs font-semibold"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white shadow-sm"
                 style={{
-                  backgroundColor: "var(--accent-primary-soft)",
-                  color: "var(--accent-primary)",
+                  background: isDark
+                    ? "linear-gradient(135deg, #3B82F6 0%, #6366F1 100%)"
+                    : "linear-gradient(135deg, #6D4AFF 0%, #EA6C2F 100%)",
                 }}
               >
-                {userInitials || "S"}
-              </span>
-              <span className="hidden max-w-24 truncate text-xs font-medium text-[var(--text-primary)] xl:inline">
-                {userName}
+                {userInitial}
               </span>
               <ChevronDown
-                className="hidden h-3.5 w-3.5 text-[var(--text-muted)] sm:block"
-                strokeWidth={1.8}
+                className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                strokeWidth={2}
               />
             </button>
 
+            {/* Compact direct Sign Out button */}
             <button
               type="button"
               onClick={handleLogout}
               aria-label="Sign out"
-              className="spendify-btn-secondary flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--negative)] sm:px-3"
+              title="Sign out"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--negative-soft)] hover:text-[var(--negative)] lg:h-9 lg:w-9"
             >
-              <LogOut className="h-4 w-4" strokeWidth={1.8} />
-              <span className="hidden 2xl:inline">Sign out</span>
+              <LogOut className="h-4 w-4" strokeWidth={1.85} />
             </button>
 
             {notifOpen ? (
@@ -343,7 +347,7 @@ export function AppShell() {
               <div
                 role="region"
                 aria-label="Profile menu"
-                className="lunar-card absolute right-0 top-13 z-40 w-60 rounded-2xl p-3"
+                className="lunar-card absolute right-0 top-12 z-40 w-60 rounded-2xl p-3"
                 style={{ backgroundColor: "var(--surface-card-strong)" }}
               >
                 <div
@@ -399,7 +403,7 @@ export function AppShell() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
+        className="mx-auto w-full max-w-7xl px-4 py-5 focus:outline-none sm:px-6 lg:px-8"
       >
         <Outlet />
       </main>

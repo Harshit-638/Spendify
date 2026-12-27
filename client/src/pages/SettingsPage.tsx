@@ -38,7 +38,7 @@ const THEME_OPTIONS: {
     title: "Moonlight Galaxy",
     subtitle: "Mountains, moon, northern lights & falling stars",
     icon: Moon,
-    previewImage: "/landscapes/night-mountains.webp",
+    previewImage: "/landscapes/aurora-emerald.webp",
     previewBg: "linear-gradient(135deg, #060914 0%, #0f172a 100%)",
     previewCard: "rgba(15, 23, 42, 0.86)",
     previewAccent: "#8B5CF6",

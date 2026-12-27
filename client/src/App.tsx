@@ -49,7 +49,8 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <MoonlightBackdrop />
-          <Routes>
+          <div className="relative z-10">
+            <Routes>
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<AuthPage mode="login" />} />
               <Route path="/register" element={<AuthPage mode="register" />} />
@@ -109,7 +110,8 @@ export function App() {
             </Route>
 
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
+            </Routes>
+          </div>
         </BrowserRouter>
       </QueryClientProvider>
     </ThemeProvider>
