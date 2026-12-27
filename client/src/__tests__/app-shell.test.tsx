@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { AppShell } from "../components/layout/AppShell";
+import { ThemeProvider } from "../lib/theme";
 
 const mockSignOut = vi.fn().mockResolvedValue({});
 const mockGetDashboardOverview = vi.fn();
@@ -32,16 +33,18 @@ function renderAppShell() {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/dashboard"]}>
-        <Routes>
-          <Route path="/login" element={<div>Login View</div>} />
-          <Route element={<AppShell />}>
-            <Route path="/dashboard" element={<div>Overview Content</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <ThemeProvider>
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={["/dashboard"]}>
+          <Routes>
+            <Route path="/login" element={<div>Login View</div>} />
+            <Route element={<AppShell />}>
+              <Route path="/dashboard" element={<div>Overview Content</div>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </ThemeProvider>,
   );
 }
 
@@ -105,5 +108,24 @@ describe("AppShell", () => {
       expect(mockSignOut).toHaveBeenCalledTimes(1);
       expect(screen.getByText("Login View")).toBeInTheDocument();
     });
+  });
+
+  it("toggles between Moonlight Galaxy and Sunrise Glow themes", async () => {
+    window.localStorage.removeItem("spendify-theme");
+    const user = userEvent.setup();
+    renderAppShell();
+
+    const toggleButton = screen.getByRole("button", {
+      name: /Switch to Sunrise Glow light theme/i,
+    });
+    await user.click(toggleButton);
+
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(window.localStorage.getItem("spendify-theme")).toBe("light");
+    expect(
+      screen.getByRole("button", {
+        name: /Switch to Moonlight Galaxy dark theme/i,
+      }),
+    ).toBeInTheDocument();
   });
 });
