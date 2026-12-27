@@ -204,6 +204,27 @@ describe("Day 2: Monthly Budgets & Alerts Integration", () => {
     expect(editRes.body.status).toBe("ok");
     expect(editRes.body.remainingMinor).toBe(48000);
 
+    // Copy budgets from current month to next month
+    const nextMonthDate = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
+    );
+    const nextMonth = nextMonthDate.toISOString().slice(0, 7);
+    const copyRes = await request(app)
+      .post("/api/budgets/copy")
+      .set("Cookie", cookieA)
+      .send({ sourceMonth: month, targetMonth: nextMonth });
+    expect(copyRes.status).toBe(201);
+    expect(copyRes.body.copiedCount).toBe(1);
+    expect(copyRes.body.items[0].month).toBe(nextMonth);
+
+    // Re-running copy skips existing budgets safely
+    const copyAgain = await request(app)
+      .post("/api/budgets/copy")
+      .set("Cookie", cookieA)
+      .send({ sourceMonth: month, targetMonth: nextMonth });
+    expect(copyAgain.status).toBe(201);
+    expect(copyAgain.body.copiedCount).toBe(0);
+
     // Delete budget
     const delRes = await request(app)
       .delete(`/api/budgets/${budgetId}`)

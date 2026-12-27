@@ -2,9 +2,11 @@ import { Router } from "express";
 import { and, eq, isNull, or } from "drizzle-orm";
 import {
   budgetListQuerySchema,
+  copyBudgetsSchema,
   createBudgetSchema,
   updateBudgetSchema,
   type BudgetListQuery,
+  type CopyBudgetsInput,
   type CreateBudgetInput,
   type UpdateBudgetInput,
 } from "@spendify/shared";
@@ -138,6 +140,65 @@ budgetsRouter.post(
         });
         return;
       }
+      next(error);
+    }
+  },
+);
+
+budgetsRouter.post(
+  "/copy",
+  validateBody(copyBudgetsSchema),
+  async (req, res, next) => {
+    try {
+      const userId = req.authUser!.id;
+      const { sourceMonth, targetMonth } = req.body as CopyBudgetsInput;
+
+      const sourceRows = await db
+        .select({
+          categoryId: budgets.categoryId,
+          currencyCode: budgets.currencyCode,
+          limitMinor: budgets.limitMinor,
+          alertThresholdPct: budgets.alertThresholdPct,
+        })
+        .from(budgets)
+        .where(
+          and(eq(budgets.userId, userId), eq(budgets.month, `${sourceMonth}-01`)),
+        );
+
+      if (sourceRows.length === 0) {
+        res.status(404).json({
+          error: {
+            code: "NOT_FOUND",
+            message: `No budgets found in ${sourceMonth} to copy.`,
+          },
+        });
+        return;
+      }
+
+      let copiedCount = 0;
+      const targetDate = `${targetMonth}-01`;
+
+      for (const row of sourceRows) {
+        const [inserted] = await db
+          .insert(budgets)
+          .values({
+            userId,
+            categoryId: row.categoryId,
+            month: targetDate,
+            currencyCode: row.currencyCode,
+            limitMinor: row.limitMinor,
+            alertThresholdPct: row.alertThresholdPct,
+          })
+          .onConflictDoNothing()
+          .returning({ id: budgets.id });
+
+        if (inserted) copiedCount += 1;
+      }
+
+      await evaluateBudgetAlerts(userId, targetMonth);
+      const items = await listBudgetsForMonth(userId, targetMonth);
+      res.status(201).json({ copiedCount, items });
+    } catch (error) {
       next(error);
     }
   },

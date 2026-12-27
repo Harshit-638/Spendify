@@ -175,3 +175,18 @@ export const budgetListQuerySchema = z.object({
   month: z.string().regex(monthStringRegex).optional(),
 });
 export type BudgetListQuery = z.infer<typeof budgetListQuerySchema>;
+
+export const copyBudgetsSchema = z
+  .object({
+    sourceMonth: z
+      .string()
+      .regex(monthStringRegex, "Source month must be in YYYY-MM format"),
+    targetMonth: z
+      .string()
+      .regex(monthStringRegex, "Target month must be in YYYY-MM format"),
+  })
+  .refine((data) => data.sourceMonth !== data.targetMonth, {
+    message: "Source and target months must be different.",
+    path: ["targetMonth"],
+  });
+export type CopyBudgetsInput = z.infer<typeof copyBudgetsSchema>;

@@ -2,6 +2,7 @@ import type {
   AuthCapabilities,
   BudgetItem,
   CategoryItem,
+  CopyBudgetsInput,
   CreateBudgetInput,
   CreateCategoryInput,
   CreateTransactionInput,
@@ -139,6 +140,14 @@ export const spendifyApi = {
     apiRequest<{ ok: boolean; id: string }>(`/api/budgets/${id}`, {
       method: "DELETE",
     }),
+  copyBudgets: (input: CopyBudgetsInput) =>
+    apiRequest<{ copiedCount: number; items: BudgetItem[] }>(
+      "/api/budgets/copy",
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
   getNotifications: (limit = 15) =>
     apiRequest<{ items: NotificationItem[] }>(
       `/api/notifications?limit=${limit}`,
