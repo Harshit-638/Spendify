@@ -18,19 +18,11 @@ import {
   type TransactionItem,
   type TransactionType,
 } from "@spendify/shared";
+import { CategoryManager } from "../components/transactions/CategoryManager";
 import { TransactionModal } from "../components/transactions/TransactionModal";
 import { spendifyApi } from "../lib/api";
 import { downloadCsvFile, transactionsToCsv } from "../lib/csv";
 import { formatDisplayDate } from "../lib/format";
-
-const CATEGORY_COLOR_SWATCHES = [
-  "#8B5CF6",
-  "#34D399",
-  "#60A5FA",
-  "#FBBF24",
-  "#F472B6",
-  "#FB7185",
-] as const;
 
 export function TransactionsPage() {
   const queryClient = useQueryClient();
@@ -57,10 +49,6 @@ export function TransactionsPage() {
 
   // Custom category manager drawer
   const [categoriesOpen, setCategoriesOpen] = useState(false);
-  const [newCatName, setNewCatName] = useState("");
-  const [newCatType, setNewCatType] = useState<TransactionType>("expense");
-  const [newCatColor, setNewCatColor] = useState<string>("#8B5CF6");
-  const [catError, setCatError] = useState<string | null>(null);
 
   const { data: me } = useQuery({
     queryKey: ["user-profile"],
@@ -114,31 +102,6 @@ export function TransactionsPage() {
     onSuccess: async () => {
       setConfirmDeleteId(null);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["transactions"] }),
-        queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
-      ]);
-    },
-  });
-
-  const createCategoryMutation = useMutation({
-    mutationFn: spendifyApi.createCategory,
-    onSuccess: async () => {
-      setNewCatName("");
-      setCatError(null);
-      await queryClient.invalidateQueries({ queryKey: ["categories"] });
-    },
-    onError: (err) => {
-      setCatError(
-        err instanceof Error ? err.message : "Could not add category.",
-      );
-    },
-  });
-
-  const deleteCategoryMutation = useMutation({
-    mutationFn: spendifyApi.deleteCategory,
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["categories"] }),
         queryClient.invalidateQueries({ queryKey: ["transactions"] }),
         queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
       ]);
@@ -247,136 +210,7 @@ export function TransactionsPage() {
       </div>
 
       {/* Custom Categories Drawer */}
-      {categoriesOpen ? (
-        <section
-          aria-label="Manage categories"
-          className="lunar-card space-y-4 rounded-2xl p-5"
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">
-              Student &amp; Custom Categories
-            </h2>
-            <span className="text-xs text-slate-400">
-              {categories.length} total
-            </span>
-          </div>
-
-          {catError ? (
-            <p className="rounded-xl border border-rose-500/35 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
-              {catError}
-            </p>
-          ) : null}
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setCatError(null);
-              if (!newCatName.trim()) {
-                setCatError("Enter a category name.");
-                return;
-              }
-              createCategoryMutation.mutate({
-                name: newCatName.trim(),
-                type: newCatType,
-                color: newCatColor,
-                icon: "tag",
-              });
-            }}
-            className="flex flex-col gap-3 sm:flex-row sm:items-end"
-          >
-            <div className="flex-1">
-              <label
-                htmlFor="new-cat-name"
-                className="mb-1 block text-xs text-slate-300"
-              >
-                New Category Name
-              </label>
-              <input
-                id="new-cat-name"
-                type="text"
-                maxLength={50}
-                value={newCatName}
-                onChange={(e) => setNewCatName(e.target.value)}
-                placeholder="Lab Supplies, Club Dues, Tutoring…"
-                className="min-h-11 w-full rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="new-cat-type"
-                className="mb-1 block text-xs text-slate-300"
-              >
-                Type
-              </label>
-              <select
-                id="new-cat-type"
-                value={newCatType}
-                onChange={(e) =>
-                  setNewCatType(e.target.value as TransactionType)
-                }
-                className="min-h-11 rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 text-sm text-white focus:border-violet-400 focus:outline-none"
-              >
-                <option value="expense">Expense</option>
-                <option value="income">Income</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-1.5 pb-1">
-              {CATEGORY_COLOR_SWATCHES.map((swatch) => (
-                <button
-                  key={swatch}
-                  type="button"
-                  onClick={() => setNewCatColor(swatch)}
-                  aria-label={`Select color ${swatch}`}
-                  className={`h-7 w-7 rounded-full border-2 ${
-                    newCatColor === swatch
-                      ? "border-white"
-                      : "border-transparent"
-                  }`}
-                  style={{ backgroundColor: swatch }}
-                />
-              ))}
-            </div>
-
-            <button
-              type="submit"
-              disabled={createCategoryMutation.isPending}
-              className="min-h-11 rounded-xl bg-violet-600 px-4 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-60"
-            >
-              {createCategoryMutation.isPending ? "Adding…" : "Add Category"}
-            </button>
-          </form>
-
-          <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => (
-              <span
-                key={cat.id}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-200"
-              >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: cat.color }}
-                />
-                <span>{cat.name}</span>
-                <span className="text-[10px] uppercase text-slate-400">
-                  {cat.type}
-                </span>
-                {!cat.isDefault ? (
-                  <button
-                    type="button"
-                    onClick={() => deleteCategoryMutation.mutate(cat.id)}
-                    aria-label={`Delete category ${cat.name}`}
-                    className="rounded p-0.5 text-slate-400 hover:text-rose-300"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                ) : null}
-              </span>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {categoriesOpen ? <CategoryManager categories={categories} /> : null}
 
       {/* Search & Filters */}
       <section
