@@ -55,10 +55,18 @@ describe("Shared multi-currency helpers", () => {
   it("returns null when exchange rates are unavailable and converts accurately when provided", () => {
     expect(convertMoneyMinor(50000, "INR", "USD", null)).toBeNull();
     expect(convertMoneyMinor(50000, "INR", "USD", { INR: 85 })).toBeNull();
+    expect(
+      convertMoneyMinor(50000, "INR", "USD", { INR: 0, USD: 1 }),
+    ).toBeNull();
+    expect(
+      convertMoneyMinor(50000, "INR", "USD", { INR: -85, USD: 1 }),
+    ).toBeNull();
     expect(convertMoneyMinor(50000, "INR", "INR", null)).toBe(50000);
     expect(
       convertMoneyMinor(10000, "USD", "JPY", { USD: 1, JPY: 150 }),
     ).toBe(15000);
+    expect(formatMoneyMinor(15050, "AED")).toContain("150.50");
+    expect(formatMoneyMinor(4525, "CAD")).toContain("45.25");
   });
 });
 
@@ -122,5 +130,21 @@ describe("SettingsPage multi-currency selector", () => {
         screen.getByText("Currency and preferences saved to Neon PostgreSQL."),
       ).toBeInTheDocument();
     });
+  });
+
+  it("displays account overview and resets unsaved edits", async () => {
+    const user = userEvent.setup();
+    renderSettingsPage();
+
+    expect(await screen.findByText("Test Student")).toBeInTheDocument();
+    expect(screen.getByText("student@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Verified account")).toBeInTheDocument();
+
+    const select = screen.getByLabelText("Preferred Currency") as HTMLSelectElement;
+    await user.selectOptions(select, "EUR");
+    expect(select.value).toBe("EUR");
+
+    await user.click(screen.getByRole("button", { name: "Reset changes" }));
+    expect(select.value).toBe("INR");
   });
 });
