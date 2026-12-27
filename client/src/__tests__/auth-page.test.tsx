@@ -93,4 +93,28 @@ describe("AuthPage", () => {
     expect(googleBtn).toBeDisabled();
     expect(screen.getByText(/GOOGLE_CLIENT_ID/)).toBeInTheDocument();
   });
+
+  it("shows live password strength hints and focuses first invalid field on submit", async () => {
+    const user = userEvent.setup();
+    renderAuthPage("register");
+
+    const nameInput = screen.getByLabelText("Full name");
+    const passwordInput = screen.getByLabelText("Password");
+
+    await user.type(passwordInput, "abc");
+    expect(
+      screen.getByText("Use 8+ chars with letters and numbers"),
+    ).toBeInTheDocument();
+
+    await user.type(passwordInput, "def123");
+    expect(screen.getByText("Good password")).toBeInTheDocument();
+
+    await user.type(passwordInput, "!@#");
+    expect(screen.getByText("Strong password")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /create account/i }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(nameInput);
+    });
+  });
 });
