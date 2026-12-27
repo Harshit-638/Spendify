@@ -8,6 +8,7 @@ import {
 import { AppShell } from "./components/layout/AppShell";
 import { MoonlightBackdrop } from "./components/layout/MoonlightBackdrop";
 import { queryClient } from "./lib/queryClient";
+import { ThemeProvider } from "./lib/theme";
 import { AuthPage } from "./pages/AuthPage";
 
 const DashboardPage = lazy(() =>
@@ -38,56 +39,58 @@ function RouteLoadingFallback() {
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <MoonlightBackdrop />
-        <Routes>
-          <Route element={<PublicOnlyRoute />}>
-            <Route path="/login" element={<AuthPage mode="login" />} />
-            <Route path="/register" element={<AuthPage mode="register" />} />
-          </Route>
-
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppShell />}>
-              <Route
-                path="/dashboard"
-                element={
-                  <Suspense fallback={<RouteLoadingFallback />}>
-                    <DashboardPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/transactions"
-                element={
-                  <Suspense fallback={<RouteLoadingFallback />}>
-                    <TransactionsPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/budgets"
-                element={
-                  <Suspense fallback={<RouteLoadingFallback />}>
-                    <BudgetsPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <Suspense fallback={<RouteLoadingFallback />}>
-                    <SettingsPage />
-                  </Suspense>
-                }
-              />
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <MoonlightBackdrop />
+          <Routes>
+            <Route element={<PublicOnlyRoute />}>
+              <Route path="/login" element={<AuthPage mode="login" />} />
+              <Route path="/register" element={<AuthPage mode="register" />} />
             </Route>
-          </Route>
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </QueryClientProvider>
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppShell />}>
+                <Route
+                  path="/dashboard"
+                  element={
+                    <Suspense fallback={<RouteLoadingFallback />}>
+                      <DashboardPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/transactions"
+                  element={
+                    <Suspense fallback={<RouteLoadingFallback />}>
+                      <TransactionsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/budgets"
+                  element={
+                    <Suspense fallback={<RouteLoadingFallback />}>
+                      <BudgetsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <Suspense fallback={<RouteLoadingFallback />}>
+                      <SettingsPage />
+                    </Suspense>
+                  }
+                />
+              </Route>
+            </Route>
+
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

@@ -1,64 +1,230 @@
 @import "tailwindcss";
 
-:root {
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+/*
+ * Spendify Dual Theme System
+ * - Dark: Moonlight Galaxy
+ * - Light: Sunrise Glow
+ */
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
+
+  --bg-canvas: #060914;
+  --bg-subtle: #0b1120;
   --bg-midnight: #060914;
   --bg-navy: #0b1120;
-  --surface-lunar: rgba(15, 23, 42, 0.72);
-  --surface-elevated: rgba(23, 33, 61, 0.78);
-  --border-starlight: rgba(148, 163, 184, 0.14);
-  --border-starlight-strong: rgba(167, 139, 250, 0.34);
+
+  --surface-card: rgba(15, 23, 42, 0.78);
+  --surface-card-strong: rgba(19, 28, 54, 0.92);
+  --surface-lunar: rgba(15, 23, 42, 0.78);
+  --surface-elevated: rgba(23, 33, 61, 0.86);
+  --surface-sidebar: rgba(8, 13, 28, 0.86);
+  --surface-topbar: rgba(7, 11, 24, 0.78);
+  --surface-input: rgba(6, 10, 22, 0.78);
+  --surface-hover: rgba(30, 41, 75, 0.65);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-starlight: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(167, 139, 250, 0.36);
+
+  --accent-primary: #8b5cf6;
+  --accent-primary-hover: #7c3aed;
+  --accent-primary-soft: rgba(139, 92, 246, 0.16);
   --accent-violet: #8b5cf6;
+
+  --accent-secondary: #60a5fa;
+  --accent-secondary-soft: rgba(96, 165, 250, 0.15);
   --accent-blue: #60a5fa;
+
+  --positive: #34d399;
+  --positive-soft: rgba(52, 211, 153, 0.14);
   --accent-mint: #34d399;
+
+  --negative: #fb7185;
+  --negative-soft: rgba(251, 113, 133, 0.14);
+
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+
+  --card-shadow: 0 14px 36px -16px rgba(2, 6, 23, 0.65);
+  --card-shadow-hover: 0 18px 42px -14px rgba(15, 10, 45, 0.72);
+  --focus-ring: rgba(167, 139, 250, 0.55);
+
+  --chart-grid: rgba(148, 163, 184, 0.14);
+  --chart-axis: #94a3b8;
+  --chart-tooltip-bg: #0b1120;
+  --chart-tooltip-border: rgba(167, 139, 250, 0.28);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #fbf7f1;
+  --bg-subtle: #f5ede1;
+  --bg-midnight: #fbf7f1;
+  --bg-navy: #f5ede1;
+
+  --surface-card: rgba(255, 253, 250, 0.90);
+  --surface-card-strong: #ffffff;
+  --surface-lunar: rgba(255, 253, 250, 0.90);
+  --surface-elevated: #fff3e6;
+  --surface-sidebar: rgba(255, 250, 244, 0.92);
+  --surface-topbar: rgba(253, 248, 242, 0.86);
+  --surface-input: #ffffff;
+  --surface-hover: rgba(124, 58, 237, 0.06);
+
+  --text-primary: #171d36;
+  --text-secondary: #434c66;
+  --text-muted: #6c6662;
+
+  --border-subtle: rgba(120, 96, 136, 0.14);
+  --border-starlight: rgba(120, 96, 136, 0.14);
+  --border-strong: rgba(109, 74, 255, 0.30);
+
+  --accent-primary: #6d4aff;
+  --accent-primary-hover: #5b38eb;
+  --accent-primary-soft: rgba(109, 74, 255, 0.10);
+  --accent-violet: #6d4aff;
+
+  --accent-secondary: #ea6c2f;
+  --accent-secondary-soft: rgba(234, 108, 47, 0.12);
+  --accent-blue: #ea6c2f;
+
+  --positive: #15803d;
+  --positive-soft: rgba(21, 128, 61, 0.10);
+  --accent-mint: #15803d;
+
+  --negative: #cf3f58;
+  --negative-soft: rgba(207, 63, 88, 0.10);
+
+  --warning: #c26a0a;
+  --warning-soft: rgba(217, 119, 6, 0.11);
+
+  --card-shadow: 0 10px 28px -12px rgba(128, 86, 62, 0.12);
+  --card-shadow-hover: 0 14px 32px -10px rgba(109, 74, 255, 0.14);
+  --focus-ring: rgba(109, 74, 255, 0.40);
+
+  --chart-grid: rgba(115, 102, 125, 0.14);
+  --chart-axis: #6c6662;
+  --chart-tooltip-bg: #fffdf9;
+  --chart-tooltip-border: rgba(109, 74, 255, 0.22);
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--bg-midnight);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     overflow-x: clip;
+    transition:
+      background-color 220ms ease,
+      color 220ms ease;
   }
 
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
+  ::selection {
+    background-color: var(--accent-primary-soft);
+    color: var(--text-primary);
   }
 
-  .font-mono-num {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-    font-variant-numeric: tabular-nums;
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
   }
 
-  :focus-visible {
-    outline: 2px solid #a78bfa;
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 }
 
-/* Moonlight card surface */
-.lunar-card {
-  background: linear-gradient(
-    180deg,
-    rgba(19, 28, 54, 0.78) 0%,
-    rgba(11, 17, 34, 0.84) 100%
-  );
-  border: 1px solid var(--border-starlight);
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary shared card surface used across Moonlight Galaxy & Sunrise Glow */
+.lunar-card,
+.spendify-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
-.lunar-card-interactive {
+.lunar-card-interactive,
+.spendify-card-interactive {
   transition:
     border-color 180ms ease,
-    background-color 180ms ease;
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
-.lunar-card-interactive:hover {
-  border-color: rgba(167, 139, 250, 0.28);
+.lunar-card-interactive:hover,
+.spendify-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
 }
 
-/* Subtle shooting-star animation (only when motion is allowed) */
+.spendify-surface-subtle {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.spendify-input {
+  background-color: var(--surface-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.spendify-input::placeholder {
+  color: var(--text-muted);
+}
+
+.spendify-input:focus {
+  border-color: var(--border-strong);
+}
+
+.spendify-btn-primary {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.spendify-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+}
+
+.spendify-btn-secondary {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.spendify-btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* Subtle atmospheric sky animations (only when motion is allowed) */
 .shooting-star {
   opacity: 0;
   will-change: transform, opacity;
@@ -66,13 +232,19 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .shooting-star-1 {
-    animation: shooting-streak 11s ease-in-out 1.5s infinite;
+    animation: shooting-streak 12s ease-in-out 1.5s infinite;
   }
   .shooting-star-2 {
-    animation: shooting-streak 14s ease-in-out 7s infinite;
+    animation: shooting-streak 15s ease-in-out 7.5s infinite;
   }
   .star-twinkle {
     animation: gentle-twinkle 6s ease-in-out infinite;
+  }
+  .aurora-drift {
+    animation: aurora-sway 18s ease-in-out infinite alternate;
+  }
+  .sunrise-drift {
+    animation: sunrise-sway 20s ease-in-out infinite alternate;
   }
 }
 
@@ -101,12 +273,35 @@
     opacity: 0.35;
   }
   50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes aurora-sway {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate3d(-18px, 10px, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes sunrise-sway {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(14px, -8px, 0) scale(1.03);
+    opacity: 1;
   }
 }
 
 @media (forced-colors: active) {
-  .lunar-card {
+  .lunar-card,
+  .spendify-card {
     border: 1px solid CanvasText;
     background: Canvas;
   }
