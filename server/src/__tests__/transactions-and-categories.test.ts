@@ -86,6 +86,19 @@ describe("Day 1: Categories & Transactions Integration", () => {
       .send({ name: "robotics club", type: "expense" });
     expect(dupRes.status).toBe(409);
 
+    const renameRes = await request(app)
+      .patch(`/api/categories/${customCatId}`)
+      .set("Cookie", cookieA)
+      .send({ name: "Robotics Lab", color: "#34D399" });
+    expect(renameRes.status).toBe(200);
+    expect(renameRes.body.name).toBe("Robotics Lab");
+
+    const dupRenameRes = await request(app)
+      .patch(`/api/categories/${customCatId}`)
+      .set("Cookie", cookieA)
+      .send({ name: "Food & Mess" });
+    expect(dupRenameRes.status).toBe(409);
+
     // User B must not see or use User A's custom category
     const listB = await request(app)
       .get("/api/categories")

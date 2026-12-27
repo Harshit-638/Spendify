@@ -11,6 +11,7 @@ import type {
   TransactionListQuery,
   TransactionListResponse,
   UpdateBudgetInput,
+  UpdateCategoryInput,
   UpdateTransactionInput,
   UpdateUserProfileInput,
   UserProfile,
@@ -82,6 +83,11 @@ export const spendifyApi = {
   createCategory: (input: CreateCategoryInput) =>
     apiRequest<CategoryItem>("/api/categories", {
       method: "POST",
+      body: JSON.stringify(input),
+    }),
+  updateCategory: (id: string, input: UpdateCategoryInput) =>
+    apiRequest<CategoryItem>(`/api/categories/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(input),
     }),
   deleteCategory: (id: string) =>

@@ -2,7 +2,9 @@ import { Router } from "express";
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
 import {
   createCategorySchema,
+  updateCategorySchema,
   type CreateCategoryInput,
+  type UpdateCategoryInput,
 } from "@spendify/shared";
 import { db } from "../../config/db.js";
 import { budgets, categories } from "../../db/schema/index.js";
@@ -102,6 +104,92 @@ categoriesRouter.post(
         });
         return;
       }
+      next(error);
+    }
+  },
+);
+
+categoriesRouter.patch(
+  "/:id",
+  validateUuidParam("id", "category"),
+  validateBody(updateCategorySchema),
+  async (req, res, next) => {
+    try {
+      const categoryId = req.params.id!;
+      const userId = req.authUser!.id;
+      const input = req.body as UpdateCategoryInput;
+
+      const [existing] = await db
+        .select({
+          id: categories.id,
+          type: categories.type,
+          isDefault: categories.isDefault,
+        })
+        .from(categories)
+        .where(
+          and(
+            eq(categories.id, categoryId),
+            eq(categories.userId, userId),
+            eq(categories.isDefault, false),
+          ),
+        )
+        .limit(1);
+
+      if (!existing) {
+        res.status(404).json({
+          error: {
+            code: "NOT_FOUND",
+            message: "Custom category not found.",
+          },
+        });
+        return;
+      }
+
+      if (input.name !== undefined) {
+        const sameTypeCats = await db
+          .select({ id: categories.id, name: categories.name })
+          .from(categories)
+          .where(
+            and(
+              eq(categories.type, existing.type),
+              or(isNull(categories.userId), eq(categories.userId, userId)),
+            ),
+          );
+        const lower = input.name.trim().toLowerCase();
+        if (
+          sameTypeCats.some(
+            (c) => c.id !== categoryId && c.name.toLowerCase() === lower,
+          )
+        ) {
+          res.status(409).json({
+            error: {
+              code: "CONFLICT",
+              message: "A category with this name already exists.",
+            },
+          });
+          return;
+        }
+      }
+
+      const [updated] = await db
+        .update(categories)
+        .set({
+          ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+          ...(input.color !== undefined ? { color: input.color } : {}),
+          ...(input.icon !== undefined ? { icon: input.icon } : {}),
+        })
+        .where(and(eq(categories.id, categoryId), eq(categories.userId, userId)))
+        .returning({
+          id: categories.id,
+          name: categories.name,
+          type: categories.type,
+          icon: categories.icon,
+          color: categories.color,
+          isDefault: categories.isDefault,
+        });
+
+      res.json(updated);
+    } catch (error) {
       next(error);
     }
   },

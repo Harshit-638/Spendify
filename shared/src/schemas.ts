@@ -76,6 +76,20 @@ export const createCategorySchema = z.object({
 });
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 
+export const updateCategorySchema = z
+  .object({
+    name: z.string().trim().min(1, "Enter a category name").max(50).optional(),
+    color: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/, "Color must be a 6-digit hex code")
+      .optional(),
+    icon: z.string().trim().min(1).max(32).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update.",
+  });
+export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
+
 export const createTransactionSchema = z.object({
   title: z.string().trim().min(1, "Enter a description").max(120),
   type: transactionTypeSchema,
