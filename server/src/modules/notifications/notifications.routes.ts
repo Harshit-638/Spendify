@@ -1,19 +1,14 @@
 import { Router } from "express";
 import { and, desc, eq } from "drizzle-orm";
-import { z } from "zod";
 import { notificationListQuerySchema } from "@spendify/shared";
 import { db } from "../../config/db.js";
 import { notifications } from "../../db/schema/index.js";
 import { requireAuth } from "../../middleware/auth.js";
-import { validateQuery } from "../../middleware/validate.js";
+import { validateQuery, validateUuidParam } from "../../middleware/validate.js";
 
 export const notificationsRouter = Router();
 
 notificationsRouter.use(requireAuth);
-
-const idParamSchema = z.object({
-  id: z.string().uuid("Invalid notification ID."),
-});
 
 notificationsRouter.get(
   "/",
@@ -59,32 +54,24 @@ notificationsRouter.get(
   },
 );
 
-notificationsRouter.patch("/:id/read", async (req, res, next) => {
-  try {
-    const parsedParams = idParamSchema.safeParse(req.params);
-    if (!parsedParams.success) {
-      res.status(400).json({
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Invalid notification ID.",
-        },
-      });
-      return;
-    }
-
-    const [updated] = await db
-      .update(notifications)
-      .set({ isRead: true })
-      .where(
-        and(
-          eq(notifications.id, parsedParams.data.id),
-          eq(notifications.userId, req.authUser!.id),
-        ),
-      )
-      .returning({
-        id: notifications.id,
-        isRead: notifications.isRead,
-      });
+notificationsRouter.patch(
+  "/:id/read",
+  validateUuidParam("id", "notification"),
+  async (req, res, next) => {
+    try {
+      const [updated] = await db
+        .update(notifications)
+        .set({ isRead: true })
+        .where(
+          and(
+            eq(notifications.id, req.params.id!),
+            eq(notifications.userId, req.authUser!.id),
+          ),
+        )
+        .returning({
+          id: notifications.id,
+          isRead: notifications.isRead,
+        });
 
     if (!updated) {
       res.status(404).json({
@@ -96,11 +83,12 @@ notificationsRouter.patch("/:id/read", async (req, res, next) => {
       return;
     }
 
-    res.json(updated);
-  } catch (error) {
-    next(error);
-  }
-});
+      res.json(updated);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 notificationsRouter.post("/read-all", async (req, res, next) => {
   try {

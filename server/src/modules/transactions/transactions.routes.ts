@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { and, desc, eq, gte, ilike, isNull, lte, or, sql } from "drizzle-orm";
-import { z } from "zod";
 import {
   createTransactionSchema,
   transactionListQuerySchema,
@@ -15,16 +14,16 @@ import {
 import { db } from "../../config/db.js";
 import { categories, transactions } from "../../db/schema/index.js";
 import { requireAuth } from "../../middleware/auth.js";
-import { validateBody, validateQuery } from "../../middleware/validate.js";
+import {
+  validateBody,
+  validateQuery,
+  validateUuidParam,
+} from "../../middleware/validate.js";
 import { evaluateBudgetAlerts } from "../budgets/budgets.service.js";
 
 export const transactionsRouter = Router();
 
 transactionsRouter.use(requireAuth);
-
-const idParamSchema = z.object({
-  id: z.string().uuid("Invalid transaction ID."),
-});
 
 async function verifyAccessibleCategory(
   categoryId: string,
@@ -246,22 +245,12 @@ transactionsRouter.post(
 
 transactionsRouter.patch(
   "/:id",
+  validateUuidParam("id", "transaction"),
   validateBody(updateTransactionSchema),
   async (req, res, next) => {
     try {
-      const parsedParams = idParamSchema.safeParse(req.params);
-      if (!parsedParams.success) {
-        res.status(400).json({
-          error: {
-            code: "VALIDATION_ERROR",
-            message: "Invalid transaction ID.",
-          },
-        });
-        return;
-      }
-
       const userId = req.authUser!.id;
-      const txId = parsedParams.data.id;
+      const txId = req.params.id!;
       const existing = await fetchTransactionById(txId, userId);
 
       if (!existing) {
@@ -328,28 +317,20 @@ transactionsRouter.patch(
   },
 );
 
-transactionsRouter.delete("/:id", async (req, res, next) => {
-  try {
-    const parsedParams = idParamSchema.safeParse(req.params);
-    if (!parsedParams.success) {
-      res.status(400).json({
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Invalid transaction ID.",
-        },
-      });
-      return;
-    }
-
-    const [deleted] = await db
-      .delete(transactions)
-      .where(
-        and(
-          eq(transactions.id, parsedParams.data.id),
-          eq(transactions.userId, req.authUser!.id),
-        ),
-      )
-      .returning({ id: transactions.id });
+transactionsRouter.delete(
+  "/:id",
+  validateUuidParam("id", "transaction"),
+  async (req, res, next) => {
+    try {
+      const [deleted] = await db
+        .delete(transactions)
+        .where(
+          and(
+            eq(transactions.id, req.params.id!),
+            eq(transactions.userId, req.authUser!.id),
+          ),
+        )
+        .returning({ id: transactions.id });
 
     if (!deleted) {
       res.status(404).json({
@@ -358,8 +339,9 @@ transactionsRouter.delete("/:id", async (req, res, next) => {
       return;
     }
 
-    res.json({ ok: true, id: deleted.id });
-  } catch (error) {
-    next(error);
-  }
-});
+      res.json({ ok: true, id: deleted.id });
+    } catch (error) {
+      next(error);
+    }
+  },
+);

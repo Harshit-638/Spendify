@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { and, eq, isNull, or } from "drizzle-orm";
-import { z } from "zod";
 import {
   budgetListQuerySchema,
   createBudgetSchema,
@@ -12,7 +11,11 @@ import {
 import { db } from "../../config/db.js";
 import { budgets, categories } from "../../db/schema/index.js";
 import { requireAuth } from "../../middleware/auth.js";
-import { validateBody, validateQuery } from "../../middleware/validate.js";
+import {
+  validateBody,
+  validateQuery,
+  validateUuidParam,
+} from "../../middleware/validate.js";
 import {
   evaluateBudgetAlerts,
   getCurrentMonthYYYYMM,
@@ -22,10 +25,6 @@ import {
 export const budgetsRouter = Router();
 
 budgetsRouter.use(requireAuth);
-
-const idParamSchema = z.object({
-  id: z.string().uuid("Invalid budget ID."),
-});
 
 budgetsRouter.get(
   "/",
@@ -146,19 +145,12 @@ budgetsRouter.post(
 
 budgetsRouter.patch(
   "/:id",
+  validateUuidParam("id", "budget"),
   validateBody(updateBudgetSchema),
   async (req, res, next) => {
     try {
-      const parsedParams = idParamSchema.safeParse(req.params);
-      if (!parsedParams.success) {
-        res.status(400).json({
-          error: { code: "VALIDATION_ERROR", message: "Invalid budget ID." },
-        });
-        return;
-      }
-
       const userId = req.authUser!.id;
-      const budgetId = parsedParams.data.id;
+      const budgetId = req.params.id!;
       const input = req.body as UpdateBudgetInput;
 
       const [updatedRow] = await db
@@ -197,25 +189,20 @@ budgetsRouter.patch(
   },
 );
 
-budgetsRouter.delete("/:id", async (req, res, next) => {
-  try {
-    const parsedParams = idParamSchema.safeParse(req.params);
-    if (!parsedParams.success) {
-      res.status(400).json({
-        error: { code: "VALIDATION_ERROR", message: "Invalid budget ID." },
-      });
-      return;
-    }
-
-    const [deleted] = await db
-      .delete(budgets)
-      .where(
-        and(
-          eq(budgets.id, parsedParams.data.id),
-          eq(budgets.userId, req.authUser!.id),
-        ),
-      )
-      .returning({ id: budgets.id });
+budgetsRouter.delete(
+  "/:id",
+  validateUuidParam("id", "budget"),
+  async (req, res, next) => {
+    try {
+      const [deleted] = await db
+        .delete(budgets)
+        .where(
+          and(
+            eq(budgets.id, req.params.id!),
+            eq(budgets.userId, req.authUser!.id),
+          ),
+        )
+        .returning({ id: budgets.id });
 
     if (!deleted) {
       res.status(404).json({
@@ -224,8 +211,9 @@ budgetsRouter.delete("/:id", async (req, res, next) => {
       return;
     }
 
-    res.json({ ok: true, id: deleted.id });
-  } catch (error) {
-    next(error);
-  }
-});
+      res.json({ ok: true, id: deleted.id });
+    } catch (error) {
+      next(error);
+    }
+  },
+);

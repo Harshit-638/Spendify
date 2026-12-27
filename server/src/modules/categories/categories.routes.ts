@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
-import { z } from "zod";
 import {
   createCategorySchema,
   type CreateCategoryInput,
@@ -8,15 +7,11 @@ import {
 import { db } from "../../config/db.js";
 import { categories } from "../../db/schema/index.js";
 import { requireAuth } from "../../middleware/auth.js";
-import { validateBody } from "../../middleware/validate.js";
+import { validateBody, validateUuidParam } from "../../middleware/validate.js";
 
 export const categoriesRouter = Router();
 
 categoriesRouter.use(requireAuth);
-
-const idParamSchema = z.object({
-  id: z.string().uuid("Invalid category ID."),
-});
 
 categoriesRouter.get("/", async (req, res, next) => {
   try {
@@ -112,29 +107,21 @@ categoriesRouter.post(
   },
 );
 
-categoriesRouter.delete("/:id", async (req, res, next) => {
-  try {
-    const parsedParams = idParamSchema.safeParse(req.params);
-    if (!parsedParams.success) {
-      res.status(400).json({
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Invalid category ID.",
-        },
-      });
-      return;
-    }
-
-    const [deleted] = await db
-      .delete(categories)
-      .where(
-        and(
-          eq(categories.id, parsedParams.data.id),
-          eq(categories.userId, req.authUser!.id),
-          eq(categories.isDefault, false),
-        ),
-      )
-      .returning({ id: categories.id });
+categoriesRouter.delete(
+  "/:id",
+  validateUuidParam("id", "category"),
+  async (req, res, next) => {
+    try {
+      const [deleted] = await db
+        .delete(categories)
+        .where(
+          and(
+            eq(categories.id, req.params.id!),
+            eq(categories.userId, req.authUser!.id),
+            eq(categories.isDefault, false),
+          ),
+        )
+        .returning({ id: categories.id });
 
     if (!deleted) {
       res.status(404).json({
@@ -146,8 +133,9 @@ categoriesRouter.delete("/:id", async (req, res, next) => {
       return;
     }
 
-    res.json({ ok: true, id: deleted.id });
-  } catch (error) {
-    next(error);
-  }
-});
+      res.json({ ok: true, id: deleted.id });
+    } catch (error) {
+      next(error);
+    }
+  },
+);

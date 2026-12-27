@@ -1,5 +1,26 @@
 import type { RequestHandler } from "express";
-import type { ZodTypeAny } from "zod";
+import { z, type ZodTypeAny } from "zod";
+
+const uuidSchema = z.string().uuid();
+
+export function validateUuidParam(
+  paramName = "id",
+  label = "resource",
+): RequestHandler {
+  return (req, res, next) => {
+    const parsed = uuidSchema.safeParse(req.params[paramName]);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: {
+          code: "VALIDATION_ERROR",
+          message: `Invalid ${label} ID.`,
+        },
+      });
+      return;
+    }
+    next();
+  };
+}
 
 export function validateBody<T extends ZodTypeAny>(schema: T): RequestHandler {
   return (req, res, next) => {
