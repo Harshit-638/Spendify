@@ -490,11 +490,11 @@ export function GoalsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-goal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setCreateOpen(false)}
         >
           <div
-            className="lunar-card w-full max-w-md rounded-2xl p-6"
+            className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl p-6 sm:max-w-md sm:rounded-2xl"
             style={{ backgroundColor: "var(--surface-card-strong)" }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -660,11 +660,11 @@ export function GoalsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="contribute-goal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setContributingGoal(null)}
         >
           <div
-            className="lunar-card w-full max-w-sm rounded-2xl p-6"
+            className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl p-6 sm:max-w-sm sm:rounded-2xl"
             style={{ backgroundColor: "var(--surface-card-strong)" }}
             onClick={(e) => e.stopPropagation()}
           >

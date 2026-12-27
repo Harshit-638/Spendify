@@ -684,11 +684,11 @@ export function BorrowLendPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="borrow-lend-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="lunar-card max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl p-6"
+            className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl p-6 sm:max-w-md sm:rounded-2xl"
             style={{ backgroundColor: "var(--surface-card-strong)" }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -799,9 +799,13 @@ export function BorrowLendPage() {
                     <select
                       id={currencyId}
                       value={currencyCode}
-                      onChange={(e) =>
-                        setCurrencyCode(e.target.value as CurrencyCode)
-                      }
+                      onChange={(e) => {
+                        const nextCode = e.target.value as CurrencyCode;
+                        setCurrencyCode(nextCode);
+                        if (CURRENCY_META[nextCode].decimals === 0) {
+                          setAmountText((prev) => prev.split(".")[0] || "");
+                        }
+                      }}
                       className="spendify-input min-h-11 w-full rounded-xl px-3 text-sm focus:outline-none"
                     >
                       {CURRENCY_LIST.map((cur) => (
@@ -912,11 +916,11 @@ export function BorrowLendPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="repay-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setRepayingRecord(null)}
         >
           <div
-            className="lunar-card w-full max-w-sm rounded-2xl p-6"
+            className="lunar-card max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl p-6 sm:max-w-sm sm:rounded-2xl"
             style={{ backgroundColor: "var(--surface-card-strong)" }}
             onClick={(e) => e.stopPropagation()}
           >
