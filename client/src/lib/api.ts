@@ -2,12 +2,15 @@ import type {
   AuthCapabilities,
   BudgetItem,
   CategoryItem,
+  ContributeGoalInput,
   CopyBudgetsInput,
   CreateBudgetInput,
   CreateCategoryInput,
+  CreateSavingsGoalInput,
   CreateTransactionInput,
   DashboardOverview,
   NotificationItem,
+  SavingsGoalItem,
   TransactionItem,
   TransactionListQuery,
   TransactionListResponse,
@@ -160,5 +163,20 @@ export const spendifyApi = {
   markAllNotificationsRead: () =>
     apiRequest<{ ok: boolean }>("/api/notifications/read-all", {
       method: "POST",
+    }),
+  getGoals: () => apiRequest<{ items: SavingsGoalItem[] }>("/api/goals"),
+  createGoal: (input: CreateSavingsGoalInput) =>
+    apiRequest<SavingsGoalItem>("/api/goals", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  contributeGoal: (id: string, input: ContributeGoalInput) =>
+    apiRequest<SavingsGoalItem>(`/api/goals/${id}/contribute`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  deleteGoal: (id: string) =>
+    apiRequest<{ ok: boolean; id: string }>(`/api/goals/${id}`, {
+      method: "DELETE",
     }),
 };

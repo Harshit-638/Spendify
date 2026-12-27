@@ -108,6 +108,15 @@ export interface PrimarySavingsGoal {
   accentColor: string;
 }
 
+export type SavingsGoalStatus = "active" | "completed" | "archived";
+
+export interface SavingsGoalItem extends PrimarySavingsGoal {
+  status: SavingsGoalStatus;
+  remainingMinor: number;
+  percentage: number;
+  createdAt: string;
+}
+
 export type BudgetStatus = "ok" | "warning" | "exceeded";
 
 export interface BudgetItem {

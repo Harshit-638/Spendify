@@ -13,6 +13,7 @@ import { apiRateLimiter, authRateLimiter } from "./middleware/rateLimit.js";
 import { budgetsRouter } from "./modules/budgets/budgets.routes.js";
 import { categoriesRouter } from "./modules/categories/categories.routes.js";
 import { dashboardRouter } from "./modules/dashboard/dashboard.routes.js";
+import { goalsRouter } from "./modules/goals/goals.routes.js";
 import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
 import { transactionsRouter } from "./modules/transactions/transactions.routes.js";
 import { usersRouter } from "./modules/users/users.routes.js";
@@ -84,6 +85,7 @@ export function createApp() {
   app.use("/api/categories", categoriesRouter);
   app.use("/api/transactions", transactionsRouter);
   app.use("/api/budgets", budgetsRouter);
+  app.use("/api/goals", goalsRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/notifications", notificationsRouter);
 

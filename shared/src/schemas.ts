@@ -190,3 +190,43 @@ export const copyBudgetsSchema = z
     path: ["targetMonth"],
   });
 export type CopyBudgetsInput = z.infer<typeof copyBudgetsSchema>;
+
+export const createSavingsGoalSchema = z.object({
+  title: z.string().trim().min(1, "Enter a goal title").max(100),
+  currencyCode: currencyCodeSchema,
+  targetMinor: z
+    .number()
+    .int("Target amount must be a whole minor-unit integer")
+    .positive("Target amount must be greater than zero")
+    .max(1_000_000_000, "Target amount exceeds maximum allowed value"),
+  currentMinor: z
+    .number()
+    .int("Initial saved amount must be a whole minor-unit integer")
+    .min(0, "Saved amount cannot be negative")
+    .max(1_000_000_000)
+    .default(0),
+  targetDate: z
+    .string()
+    .regex(isoDateRegex, "Target date must be in YYYY-MM-DD format")
+    .nullable()
+    .optional(),
+  accentColor: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "Accent color must be a 6-digit hex code")
+    .default("#8B5CF6"),
+});
+export type CreateSavingsGoalInput = z.infer<typeof createSavingsGoalSchema>;
+
+export const contributeGoalSchema = z.object({
+  amountMinor: z
+    .number()
+    .int("Contribution must be a whole minor-unit integer")
+    .positive("Contribution must be greater than zero")
+    .max(1_000_000_000, "Contribution exceeds maximum allowed value"),
+  note: z.string().trim().max(240).nullable().optional(),
+  contributedOn: z
+    .string()
+    .regex(isoDateRegex, "Date must be in YYYY-MM-DD format")
+    .optional(),
+});
+export type ContributeGoalInput = z.infer<typeof contributeGoalSchema>;
