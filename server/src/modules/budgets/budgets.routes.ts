@@ -265,12 +265,12 @@ budgetsRouter.delete(
         )
         .returning({ id: budgets.id });
 
-    if (!deleted) {
-      res.status(404).json({
-        error: { code: "NOT_FOUND", message: "Budget not found." },
-      });
-      return;
-    }
+      if (!deleted) {
+        res.status(404).json({
+          error: { code: "NOT_FOUND", message: "Budget not found." },
+        });
+        return;
+      }
 
       res.json({ ok: true, id: deleted.id });
     } catch (error) {

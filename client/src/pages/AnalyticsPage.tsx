@@ -27,14 +27,7 @@ import {
 } from "@spendify/shared";
 import { spendifyApi } from "../lib/api";
 import { useSession } from "../lib/auth-client";
-
-function formatShortMonth(yyyyMm: string): string {
-  const [yearStr, monthStr] = yyyyMm.split("-");
-  const date = new Date(
-    Date.UTC(Number(yearStr), Math.max(0, Number(monthStr) - 1), 1),
-  );
-  return date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
-}
+import { formatShortMonth } from "../lib/format";
 
 export function AnalyticsPage() {
   const { data: session } = useSession();

@@ -31,6 +31,14 @@ export function formatRelativeTime(isoTimestamp: string): string {
   return formatDisplayDate(isoTimestamp.slice(0, 10));
 }
 
+export function formatShortMonth(yyyyMm: string): string {
+  const [yearStr, monthStr] = yyyyMm.split("-");
+  const date = new Date(
+    Date.UTC(Number(yearStr), Math.max(0, Number(monthStr) - 1), 1),
+  );
+  return date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+}
+
 export function getPreviousMonthYYYYMM(monthYYYYMM: string): string {
   const [yearStr, monthStr] = monthYYYYMM.split("-");
   const year = Number(yearStr);

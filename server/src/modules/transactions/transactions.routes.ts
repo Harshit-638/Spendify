@@ -332,12 +332,12 @@ transactionsRouter.delete(
         )
         .returning({ id: transactions.id });
 
-    if (!deleted) {
-      res.status(404).json({
-        error: { code: "NOT_FOUND", message: "Transaction not found." },
-      });
-      return;
-    }
+      if (!deleted) {
+        res.status(404).json({
+          error: { code: "NOT_FOUND", message: "Transaction not found." },
+        });
+        return;
+      }
 
       res.json({ ok: true, id: deleted.id });
     } catch (error) {

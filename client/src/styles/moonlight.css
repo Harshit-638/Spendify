@@ -12,12 +12,9 @@
 
   --bg-canvas: #040c17;
   --bg-subtle: #081626;
-  --bg-midnight: #040c17;
-  --bg-navy: #071524;
 
   --surface-card: rgba(7, 22, 37, 0.56);
   --surface-card-strong: rgba(8, 25, 42, 0.92);
-  --surface-lunar: rgba(7, 22, 37, 0.56);
   --surface-elevated: rgba(10, 30, 49, 0.68);
   --surface-topbar: rgba(4, 15, 26, 0.72);
   --surface-input: rgba(6, 17, 30, 0.86);
@@ -28,13 +25,10 @@
   --text-muted: #94a3b8;
 
   --border-subtle: rgba(45, 212, 191, 0.28);
-  --border-starlight: rgba(45, 212, 191, 0.28);
   --border-strong: rgba(34, 229, 155, 0.55);
 
   --accent-primary: #22e59b;
-  --accent-primary-hover: #14f195;
   --accent-primary-soft: rgba(34, 229, 155, 0.16);
-  --accent-violet: #22e59b;
   --link-accent: #22e59b;
 
   --btn-primary-bg: #1af09a;
@@ -43,11 +37,9 @@
 
   --accent-secondary: #38bdf8;
   --accent-secondary-soft: rgba(56, 189, 248, 0.16);
-  --accent-blue: #38bdf8;
 
   --positive: #22e59b;
   --positive-soft: rgba(34, 229, 155, 0.15);
-  --accent-mint: #22e59b;
 
   --negative: #fb7185;
   --negative-soft: rgba(251, 113, 133, 0.15);
@@ -70,12 +62,9 @@
 
   --bg-canvas: #fff4df;
   --bg-subtle: #fcead0;
-  --bg-midnight: #fff4df;
-  --bg-navy: #fcead0;
 
   --surface-card: rgba(255, 253, 248, 0.78);
   --surface-card-strong: #fffdf8;
-  --surface-lunar: rgba(255, 253, 248, 0.78);
   --surface-elevated: rgba(255, 244, 223, 0.72);
   --surface-topbar: rgba(255, 253, 248, 0.76);
   --surface-input: rgba(255, 253, 248, 0.94);
@@ -86,13 +75,10 @@
   --text-muted: #5d6c84;
 
   --border-subtle: rgba(255, 255, 255, 0.72);
-  --border-starlight: rgba(255, 255, 255, 0.72);
   --border-strong: rgba(247, 147, 46, 0.55);
 
   --accent-primary: #d97706;
-  --accent-primary-hover: #b45309;
   --accent-primary-soft: rgba(255, 179, 71, 0.22);
-  --accent-violet: #d97706;
   --link-accent: #2563eb;
 
   --btn-primary-bg: #ffb347;
@@ -101,11 +87,9 @@
 
   --accent-secondary: #f47b65;
   --accent-secondary-soft: rgba(244, 123, 101, 0.18);
-  --accent-blue: #2563eb;
 
   --positive: #15803d;
   --positive-soft: rgba(21, 128, 61, 0.13);
-  --accent-mint: #15803d;
 
   --negative: #dc2626;
   --negative-soft: rgba(244, 123, 101, 0.18);
@@ -174,8 +158,7 @@
 }
 
 /* Primary shared glass card surface */
-.lunar-card,
-.spendify-card {
+.lunar-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
   box-shadow:
@@ -185,8 +168,7 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
-.lunar-card-interactive,
-.spendify-card-interactive {
+.lunar-card-interactive {
   transition:
     border-color 160ms ease,
     background-color 160ms ease,
@@ -194,8 +176,7 @@
     transform 160ms ease;
 }
 
-.lunar-card-interactive:hover,
-.spendify-card-interactive:hover {
+.lunar-card-interactive:hover {
   border-color: var(--border-strong);
   box-shadow: var(--card-shadow-hover);
 }
@@ -251,8 +232,7 @@
   color: #ffffff;
 }
 
-[data-theme="light"] .lunar-card,
-[data-theme="light"] .spendify-card {
+[data-theme="light"] .lunar-card {
   border-color: rgba(255, 255, 255, 0.72);
   box-shadow:
     var(--card-shadow),
@@ -383,8 +363,7 @@
 }
 
 @media (forced-colors: active) {
-  .lunar-card,
-  .spendify-card {
+  .lunar-card {
     border: 1px solid CanvasText;
     background: Canvas;
   }

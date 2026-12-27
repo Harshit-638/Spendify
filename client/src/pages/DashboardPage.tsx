@@ -43,16 +43,8 @@ import {
 import { TransactionModal } from "../components/transactions/TransactionModal";
 import { spendifyApi } from "../lib/api";
 import { useSession } from "../lib/auth-client";
-import { formatDisplayDate } from "../lib/format";
+import { formatDisplayDate, formatShortMonth } from "../lib/format";
 import { useResolvedTheme } from "../lib/theme-context";
-
-function formatShortMonth(yyyyMm: string): string {
-  const [yearStr, monthStr] = yyyyMm.split("-");
-  const date = new Date(
-    Date.UTC(Number(yearStr), Math.max(0, Number(monthStr) - 1), 1),
-  );
-  return date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
-}
 
 function getTimeGreeting(): string {
   const hour = new Date().getHours();
@@ -124,6 +116,87 @@ function MiniSparkline({
       />
     </svg>
   );
+}
+
+function SummaryKpiCard({
+  label,
+  valueText,
+  valueColor = "var(--text-primary)",
+  icon,
+  iconBg,
+  iconColor,
+  subtitle,
+  sparkValues,
+  sparkColor,
+}: {
+  label: string;
+  valueText: string;
+  valueColor?: string;
+  icon: React.ReactNode;
+  iconBg: string;
+  iconColor: string;
+  subtitle: React.ReactNode;
+  sparkValues: number[];
+  sparkColor: string;
+}) {
+  return (
+    <div className="lunar-card lunar-card-interactive flex h-full items-center justify-between gap-2.5 rounded-2xl p-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+          style={{ backgroundColor: iconBg, color: iconColor }}
+        >
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <p className="whitespace-nowrap text-xs font-medium text-[var(--text-secondary)]">
+            {label}
+          </p>
+          <p
+            className="mt-0.5 truncate font-mono-num text-xl font-bold sm:text-2xl"
+            style={{ color: valueColor }}
+          >
+            {valueText}
+          </p>
+          <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+            {subtitle}
+          </p>
+        </div>
+      </div>
+      <MiniSparkline values={sparkValues} stroke={sparkColor} fill={sparkColor} />
+    </div>
+  );
+}
+
+function getBudgetStatusMeta(
+  status: "ok" | "warning" | "exceeded",
+  isDark: boolean,
+) {
+  if (status === "exceeded") {
+    return {
+      barColor: "var(--negative)",
+      badgeBg: "var(--negative-soft)",
+      badgeColor: "var(--negative)",
+      title: "Over monthly budget",
+      subtitle: "Review recent expenses in Budgets.",
+    };
+  }
+  if (status === "warning") {
+    return {
+      barColor: "var(--warning)",
+      badgeBg: "var(--warning-soft)",
+      badgeColor: "var(--warning)",
+      title: "Approaching budget limit",
+      subtitle: "Pace remaining spending for this month.",
+    };
+  }
+  return {
+    barColor: isDark ? "var(--positive)" : "#F59528",
+    badgeBg: "var(--positive-soft)",
+    badgeColor: "var(--positive)",
+    title: "You're on track! 🎉",
+    subtitle: "Keep going!",
+  };
 }
 
 function TransactionRowIcon({
@@ -359,6 +432,9 @@ export function DashboardPage() {
       : null;
 
   const budgetDisplay = overallBudget ?? fallbackBudgetSummary;
+  const budgetMeta = budgetDisplay
+    ? getBudgetStatusMeta(budgetDisplay.status, isDark)
+    : null;
 
   const primaryGoalPct =
     primaryGoal && primaryGoal.targetMinor > 0
@@ -484,206 +560,131 @@ export function DashboardPage() {
         aria-label="Financial summary"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
-        {/* 1. Total Balance */}
-        <div className="lunar-card lunar-card-interactive flex h-full items-center justify-between gap-2.5 rounded-2xl p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: "rgba(56, 189, 248, 0.16)",
-                color: "#38BDF8",
-              }}
-            >
-              <Wallet className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="whitespace-nowrap text-xs font-medium text-[var(--text-secondary)]">
-                Total Balance
-              </p>
-              <p
-                className="mt-0.5 truncate font-mono-num text-xl font-bold sm:text-2xl"
+        <SummaryKpiCard
+          label="Total Balance"
+          valueText={formatMoneyMinor(
+            preferredSummary.netBalanceMinor,
+            preferredCurrency,
+          )}
+          valueColor={
+            preferredSummary.netBalanceMinor >= 0
+              ? "var(--text-primary)"
+              : "var(--negative)"
+          }
+          icon={<Wallet className="h-5 w-5" />}
+          iconBg="rgba(56, 189, 248, 0.16)"
+          iconColor="#38BDF8"
+          subtitle={
+            balanceDeltaPct !== null ? (
+              <span
                 style={{
                   color:
-                    preferredSummary.netBalanceMinor >= 0
-                      ? "var(--text-primary)"
+                    balanceDeltaPct >= 0
+                      ? "var(--positive)"
                       : "var(--negative)",
                 }}
               >
-                {formatMoneyMinor(
-                  preferredSummary.netBalanceMinor,
-                  preferredCurrency,
-                )}
-              </p>
-              <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-                {balanceDeltaPct !== null ? (
-                  <span
-                    style={{
-                      color:
-                        balanceDeltaPct >= 0
-                          ? "var(--positive)"
-                          : "var(--negative)",
-                    }}
-                  >
-                    {balanceDeltaPct >= 0 ? "↑ +" : "↓ "}
-                    {balanceDeltaPct}% vs last month
-                  </span>
-                ) : (
-                  `Net ${preferredCurrency} this month`
-                )}
-              </p>
-            </div>
-          </div>
-          <MiniSparkline
-            values={preferredTrend.map((p) => p.incomeMinor - p.expenseMinor)}
-            stroke="#38BDF8"
-            fill="#38BDF8"
-          />
-        </div>
+                {balanceDeltaPct >= 0 ? "↑ +" : "↓ "}
+                {balanceDeltaPct}% vs last month
+              </span>
+            ) : (
+              `Net ${preferredCurrency} this month`
+            )
+          }
+          sparkValues={preferredTrend.map((p) => p.incomeMinor - p.expenseMinor)}
+          sparkColor="#38BDF8"
+        />
 
-        {/* 2. Monthly Income */}
-        <div className="lunar-card lunar-card-interactive flex h-full items-center justify-between gap-2.5 rounded-2xl p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: "var(--positive-soft)",
-                color: "var(--positive)",
-              }}
-            >
-              <ArrowUpRight className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="whitespace-nowrap text-xs font-medium text-[var(--text-secondary)]">
-                Monthly Income
-              </p>
-              <p className="mt-0.5 truncate font-mono-num text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
-                {formatMoneyMinor(
-                  preferredSummary.monthlyIncomeMinor,
-                  preferredCurrency,
-                )}
-              </p>
-              <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-                {incomeDeltaPct !== null ? (
-                  <span
-                    style={{
-                      color:
-                        incomeDeltaPct >= 0
-                          ? "var(--positive)"
-                          : "var(--negative)",
-                    }}
-                  >
-                    {incomeDeltaPct >= 0 ? "↑ +" : "↓ "}
-                    {incomeDeltaPct}% vs last month
-                  </span>
-                ) : (
-                  "Allowance & stipends"
-                )}
-              </p>
-            </div>
-          </div>
-          <MiniSparkline
-            values={preferredTrend.map((p) => p.incomeMinor)}
-            stroke={incomeStroke}
-            fill={incomeStroke}
-          />
-        </div>
+        <SummaryKpiCard
+          label="Monthly Income"
+          valueText={formatMoneyMinor(
+            preferredSummary.monthlyIncomeMinor,
+            preferredCurrency,
+          )}
+          icon={<ArrowUpRight className="h-5 w-5" />}
+          iconBg="var(--positive-soft)"
+          iconColor="var(--positive)"
+          subtitle={
+            incomeDeltaPct !== null ? (
+              <span
+                style={{
+                  color:
+                    incomeDeltaPct >= 0
+                      ? "var(--positive)"
+                      : "var(--negative)",
+                }}
+              >
+                {incomeDeltaPct >= 0 ? "↑ +" : "↓ "}
+                {incomeDeltaPct}% vs last month
+              </span>
+            ) : (
+              "Allowance & stipends"
+            )
+          }
+          sparkValues={preferredTrend.map((p) => p.incomeMinor)}
+          sparkColor={incomeStroke}
+        />
 
-        {/* 3. Monthly Expenses */}
-        <div className="lunar-card lunar-card-interactive flex h-full items-center justify-between gap-2.5 rounded-2xl p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: "var(--negative-soft)",
-                color: "var(--negative)",
-              }}
-            >
-              <ArrowDown className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="whitespace-nowrap text-xs font-medium text-[var(--text-secondary)]">
-                Monthly Expenses
-              </p>
-              <p className="mt-0.5 truncate font-mono-num text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
-                {formatMoneyMinor(
-                  preferredSummary.monthlyExpenseMinor,
-                  preferredCurrency,
-                )}
-              </p>
-              <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-                {expenseDeltaPct !== null ? (
-                  <span
-                    style={{
-                      color:
-                        expenseDeltaPct <= 0
-                          ? "var(--positive)"
-                          : "var(--negative)",
-                    }}
-                  >
-                    {expenseDeltaPct >= 0 ? "↑ +" : "↓ "}
-                    {expenseDeltaPct}% vs last month
-                  </span>
-                ) : (
-                  "Tracked spending"
-                )}
-              </p>
-            </div>
-          </div>
-          <MiniSparkline
-            values={preferredTrend.map((p) => p.expenseMinor)}
-            stroke="#FB7185"
-            fill="#FB7185"
-          />
-        </div>
+        <SummaryKpiCard
+          label="Monthly Expenses"
+          valueText={formatMoneyMinor(
+            preferredSummary.monthlyExpenseMinor,
+            preferredCurrency,
+          )}
+          icon={<ArrowDown className="h-5 w-5" />}
+          iconBg="var(--negative-soft)"
+          iconColor="var(--negative)"
+          subtitle={
+            expenseDeltaPct !== null ? (
+              <span
+                style={{
+                  color:
+                    expenseDeltaPct <= 0
+                      ? "var(--positive)"
+                      : "var(--negative)",
+                }}
+              >
+                {expenseDeltaPct >= 0 ? "↑ +" : "↓ "}
+                {expenseDeltaPct}% vs last month
+              </span>
+            ) : (
+              "Tracked spending"
+            )
+          }
+          sparkValues={preferredTrend.map((p) => p.expenseMinor)}
+          sparkColor="#FB7185"
+        />
 
-        {/* 4. Savings */}
-        <div className="lunar-card lunar-card-interactive flex h-full items-center justify-between gap-2.5 rounded-2xl p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: "rgba(251, 191, 36, 0.16)",
-                color: "#FBBF24",
-              }}
-            >
-              <Star className="h-5 w-5 fill-current" />
-            </span>
-            <div className="min-w-0">
-              <p className="whitespace-nowrap text-xs font-medium text-[var(--text-secondary)]">
-                Savings
-              </p>
-              <p className="mt-0.5 truncate font-mono-num text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
-                {formatMoneyMinor(
+        <SummaryKpiCard
+          label="Savings"
+          valueText={formatMoneyMinor(
+            preferredSummary.totalSavedMinor,
+            preferredCurrency,
+          )}
+          icon={<Star className="h-5 w-5 fill-current" />}
+          iconBg="rgba(251, 191, 36, 0.16)"
+          iconColor="#FBBF24"
+          subtitle={
+            savingsTargetPct !== null ? (
+              <span className="text-[var(--positive)]">
+                {savingsTargetPct}% of target saved
+              </span>
+            ) : (
+              "Goal progress"
+            )
+          }
+          sparkValues={
+            preferredSummary.totalSavedMinor > 0
+              ? [
+                  Math.round(preferredSummary.totalSavedMinor * 0.4),
+                  Math.round(preferredSummary.totalSavedMinor * 0.65),
+                  Math.round(preferredSummary.totalSavedMinor * 0.85),
                   preferredSummary.totalSavedMinor,
-                  preferredCurrency,
-                )}
-              </p>
-              <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-                {savingsTargetPct !== null ? (
-                  <span className="text-[var(--positive)]">
-                    {savingsTargetPct}% of target saved
-                  </span>
-                ) : (
-                  "Goal progress"
-                )}
-              </p>
-            </div>
-          </div>
-          <MiniSparkline
-            values={
-              preferredSummary.totalSavedMinor > 0
-                ? [
-                    Math.round(preferredSummary.totalSavedMinor * 0.4),
-                    Math.round(preferredSummary.totalSavedMinor * 0.65),
-                    Math.round(preferredSummary.totalSavedMinor * 0.85),
-                    preferredSummary.totalSavedMinor,
-                  ]
-                : [0, 0]
-            }
-            stroke={savingsSpark}
-            fill={savingsSpark}
-          />
-        </div>
+                ]
+              : [0, 0]
+          }
+          sparkColor={savingsSpark}
+        />
       </section>
 
       {/* Middle Section: Spending Overview | Category Breakdown | Monthly Budget */}
@@ -989,14 +990,7 @@ export function DashboardPage() {
                       className="h-full rounded-full transition-[width] duration-300"
                       style={{
                         width: `${Math.min(100, budgetDisplay.percentage)}%`,
-                        backgroundColor:
-                          budgetDisplay.status === "exceeded"
-                            ? "var(--negative)"
-                            : budgetDisplay.status === "warning"
-                              ? "var(--warning)"
-                              : isDark
-                                ? "var(--positive)"
-                                : "#F59528",
+                        backgroundColor: budgetMeta?.barColor,
                       }}
                     />
                   </div>
@@ -1070,18 +1064,8 @@ export function DashboardPage() {
                 <span
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                   style={{
-                    backgroundColor:
-                      budgetDisplay.status === "exceeded"
-                        ? "var(--negative-soft)"
-                        : budgetDisplay.status === "warning"
-                          ? "var(--warning-soft)"
-                          : "var(--positive-soft)",
-                    color:
-                      budgetDisplay.status === "exceeded"
-                        ? "var(--negative)"
-                        : budgetDisplay.status === "warning"
-                          ? "var(--warning)"
-                          : "var(--positive)",
+                    backgroundColor: budgetMeta?.badgeBg,
+                    color: budgetMeta?.badgeColor,
                   }}
                 >
                   {budgetDisplay.status === "ok" ? (
@@ -1092,18 +1076,10 @@ export function DashboardPage() {
                 </span>
                 <div>
                   <p className="text-xs font-semibold text-[var(--text-primary)]">
-                    {budgetDisplay.status === "exceeded"
-                      ? "Over monthly budget"
-                      : budgetDisplay.status === "warning"
-                        ? "Approaching budget limit"
-                        : "You're on track! 🎉"}
+                    {budgetMeta?.title}
                   </p>
                   <p className="text-[11px] text-[var(--text-muted)]">
-                    {budgetDisplay.status === "exceeded"
-                      ? "Review recent expenses in Budgets."
-                      : budgetDisplay.status === "warning"
-                        ? "Pace remaining spending for this month."
-                        : "Keep going!"}
+                    {budgetMeta?.subtitle}
                   </p>
                 </div>
               </div>
@@ -1305,97 +1281,95 @@ export function DashboardPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-              <button
-                type="button"
-                onClick={() => setQuickAddOpen(true)}
-                className="spendify-surface-subtle lunar-card-interactive flex flex-col items-center justify-center gap-2 rounded-xl p-3 text-center"
-              >
-                <span
-                  className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={
-                    isDark
-                      ? {
-                          backgroundColor: "var(--positive-soft)",
-                          color: "var(--positive)",
-                        }
-                      : { backgroundColor: "#F59528", color: "#FFFFFF" }
-                  }
-                >
-                  <Plus className="h-4 w-4" strokeWidth={2.5} />
-                </span>
-                <span className="text-xs font-medium leading-tight text-[var(--text-primary)]">
-                  Add Transaction
-                </span>
-              </button>
+              {(
+                [
+                  {
+                    label: "Add Transaction",
+                    icon: <Plus className="h-4 w-4" strokeWidth={2.5} />,
+                    darkStyle: {
+                      backgroundColor: "var(--positive-soft)",
+                      color: "var(--positive)",
+                    },
+                    lightStyle: {
+                      backgroundColor: "#F59528",
+                      color: "#FFFFFF",
+                    },
+                    onClick: () => setQuickAddOpen(true),
+                  },
+                  {
+                    label: "Set Budget",
+                    to: "/budgets",
+                    icon: <PieChart className="h-4 w-4" />,
+                    darkStyle: {
+                      backgroundColor: "var(--accent-primary-soft)",
+                      color: "var(--accent-primary)",
+                    },
+                    lightStyle: {
+                      backgroundColor: "#2563EB",
+                      color: "#FFFFFF",
+                    },
+                  },
+                  {
+                    label: "Create Goal",
+                    to: "/goals",
+                    icon: <Target className="h-4 w-4" />,
+                    darkStyle: {
+                      backgroundColor: "var(--accent-secondary-soft)",
+                      color: "var(--accent-secondary)",
+                    },
+                    lightStyle: {
+                      backgroundColor: "#10B981",
+                      color: "#FFFFFF",
+                    },
+                  },
+                  {
+                    label: "View Analytics",
+                    to: "/analytics",
+                    icon: <BarChart3 className="h-4 w-4" />,
+                    darkStyle: {
+                      backgroundColor: "var(--positive-soft)",
+                      color: "var(--positive)",
+                    },
+                    lightStyle: {
+                      backgroundColor: "rgba(124, 58, 237, 0.14)",
+                      color: "#6D28D9",
+                    },
+                  },
+                ] as const
+              ).map((action) => {
+                const tileClass =
+                  "spendify-surface-subtle lunar-card-interactive flex flex-col items-center justify-center gap-2 rounded-xl p-3 text-center";
+                const iconBadge = (
+                  <span
+                    className="flex h-9 w-9 items-center justify-center rounded-full"
+                    style={isDark ? action.darkStyle : action.lightStyle}
+                  >
+                    {action.icon}
+                  </span>
+                );
+                const text = (
+                  <span className="text-xs font-medium leading-tight text-[var(--text-primary)]">
+                    {action.label}
+                  </span>
+                );
 
-              <Link
-                to="/budgets"
-                className="spendify-surface-subtle lunar-card-interactive flex flex-col items-center justify-center gap-2 rounded-xl p-3 text-center"
-              >
-                <span
-                  className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={
-                    isDark
-                      ? {
-                          backgroundColor: "var(--accent-primary-soft)",
-                          color: "var(--accent-primary)",
-                        }
-                      : { backgroundColor: "#2563EB", color: "#FFFFFF" }
-                  }
-                >
-                  <PieChart className="h-4 w-4" />
-                </span>
-                <span className="text-xs font-medium leading-tight text-[var(--text-primary)]">
-                  Set Budget
-                </span>
-              </Link>
-
-              <Link
-                to="/goals"
-                className="spendify-surface-subtle lunar-card-interactive flex flex-col items-center justify-center gap-2 rounded-xl p-3 text-center"
-              >
-                <span
-                  className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={
-                    isDark
-                      ? {
-                          backgroundColor: "var(--accent-secondary-soft)",
-                          color: "var(--accent-secondary)",
-                        }
-                      : { backgroundColor: "#10B981", color: "#FFFFFF" }
-                  }
-                >
-                  <Target className="h-4 w-4" />
-                </span>
-                <span className="text-xs font-medium leading-tight text-[var(--text-primary)]">
-                  Create Goal
-                </span>
-              </Link>
-
-              <Link
-                to="/analytics"
-                className="spendify-surface-subtle lunar-card-interactive flex flex-col items-center justify-center gap-2 rounded-xl p-3 text-center"
-              >
-                <span
-                  className="flex h-9 w-9 items-center justify-center rounded-full"
-                  style={
-                    isDark
-                      ? {
-                          backgroundColor: "var(--positive-soft)",
-                          color: "var(--positive)",
-                        }
-                      : {
-                          backgroundColor: "rgba(124, 58, 237, 0.14)",
-                          color: "#6D28D9",
-                        }
-                  }
-                >
-                  <BarChart3 className="h-4 w-4" />
-                </span>
-                <span className="text-xs font-medium leading-tight text-[var(--text-primary)]">
-                  View Analytics
-                </span>
-              </Link>
+                return "to" in action ? (
+                  <Link key={action.label} to={action.to} className={tileClass}>
+                    {iconBadge}
+                    {text}
+                  </Link>
+                ) : (
+                  <button
+                    key={action.label}
+                    type="button"
+                    onClick={action.onClick}
+                    className={tileClass}
+                  >
+                    {iconBadge}
+                    {text}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>

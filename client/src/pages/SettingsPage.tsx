@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
@@ -88,23 +88,24 @@ export function SettingsPage() {
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!profile) return;
-    setCurrencyCode(profile.currencyCode);
-    setUniversityName(profile.universityName ?? "");
+  const applyProfileToForm = useCallback((saved: NonNullable<typeof profile>) => {
+    setCurrencyCode(saved.currencyCode);
+    setUniversityName(saved.universityName ?? "");
     setMonthlyLimitMajor(
-      formatMinorToInputString(
-        profile.monthlyBudgetLimitMinor,
-        profile.currencyCode,
-      ),
+      formatMinorToInputString(saved.monthlyBudgetLimitMinor, saved.currencyCode),
     );
     setDailyLimitMajor(
-      formatMinorToInputString(profile.dailyLimitMinor, profile.currencyCode),
+      formatMinorToInputString(saved.dailyLimitMinor, saved.currencyCode),
     );
-    setNotifyBudgetAlerts(profile.notifyBudgetAlerts);
-    setNotifyDebtReminders(profile.notifyDebtReminders);
-    setNotifyGoalMilestones(profile.notifyGoalMilestones);
-  }, [profile]);
+    setNotifyBudgetAlerts(saved.notifyBudgetAlerts);
+    setNotifyDebtReminders(saved.notifyDebtReminders);
+    setNotifyGoalMilestones(saved.notifyGoalMilestones);
+  }, []);
+
+  useEffect(() => {
+    if (!profile) return;
+    applyProfileToForm(profile);
+  }, [profile, applyProfileToForm]);
 
   const mutation = useMutation({
     mutationFn: spendifyApi.updateMe,
@@ -176,20 +177,7 @@ export function SettingsPage() {
 
   const resetToSaved = () => {
     if (!profile) return;
-    setCurrencyCode(profile.currencyCode);
-    setUniversityName(profile.universityName ?? "");
-    setMonthlyLimitMajor(
-      formatMinorToInputString(
-        profile.monthlyBudgetLimitMinor,
-        profile.currencyCode,
-      ),
-    );
-    setDailyLimitMajor(
-      formatMinorToInputString(profile.dailyLimitMinor, profile.currencyCode),
-    );
-    setNotifyBudgetAlerts(profile.notifyBudgetAlerts);
-    setNotifyDebtReminders(profile.notifyDebtReminders);
-    setNotifyGoalMilestones(profile.notifyGoalMilestones);
+    applyProfileToForm(profile);
     setSavedNotice(null);
     setFormError(null);
   };

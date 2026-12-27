@@ -73,15 +73,15 @@ notificationsRouter.patch(
           isRead: notifications.isRead,
         });
 
-    if (!updated) {
-      res.status(404).json({
-        error: {
-          code: "NOT_FOUND",
-          message: "Notification not found.",
-        },
-      });
-      return;
-    }
+      if (!updated) {
+        res.status(404).json({
+          error: {
+            code: "NOT_FOUND",
+            message: "Notification not found.",
+          },
+        });
+        return;
+      }
 
       res.json(updated);
     } catch (error) {

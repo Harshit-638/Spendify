@@ -233,15 +233,15 @@ categoriesRouter.delete(
         )
         .returning({ id: categories.id });
 
-    if (!deleted) {
-      res.status(404).json({
-        error: {
-          code: "NOT_FOUND",
-          message: "Custom category not found.",
-        },
-      });
-      return;
-    }
+      if (!deleted) {
+        res.status(404).json({
+          error: {
+            code: "NOT_FOUND",
+            message: "Custom category not found.",
+          },
+        });
+        return;
+      }
 
       res.json({ ok: true, id: deleted.id });
     } catch (error) {

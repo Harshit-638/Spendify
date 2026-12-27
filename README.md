@@ -7,8 +7,9 @@
 - **Authentication & Security**: Email/password registration and login, optional Google OAuth, DB-backed sessions via Better Auth, user-scoped SQL queries, Helmet security headers, rate limiting, and Zod validation.
 - **Transactions & Categories**: Add, edit, and delete income and expense entries; search by keyword; filter by type, category, currency, or date range; export filtered views to CSV; create, rename, and delete custom student categories (protected when linked to active budgets).
 - **Monthly Budgets & Alerts**: Set overall or category-specific monthly budgets, copy previous month's budgets, monitor progress bars and remaining balances, and receive automatic threshold (80% warning) and over-budget alerts.
+- **Savings Goals & Analytics**: Create target savings goals with milestone notifications, record contributions atomically, and inspect monthly income vs. expenses, category breakdown, and budget performance charts.
 - **Multi-Currency Support**: Supports `INR`, `USD`, `EUR`, `GBP`, `AED`, `CAD`, and `JPY` with `Intl.NumberFormat`, exact integer minor-unit math, preserved historical record currencies, and separate per-currency totals when live exchange rates are unavailable.
-- **Moonlight Dashboard**: Midnight navy UI with subtle stars and reduced-motion support, monthly cashflow trend chart, category breakdown, daily spending limit tracker, recent transactions, notifications popover, and responsive mobile bottom navigation.
+- **Dual Themes (Aurora Moonlight × Sunrise & Sunset)**: Switch between Midnight Aurora dark mode (with shooting stars and reduced-motion support) and Sunrise & Sunset light mode, with responsive desktop navigation and mobile bottom bar.
 
 ## Technology Stack
 
@@ -63,7 +64,8 @@
 - `GET / POST / PATCH / DELETE /api/categories` — Default and user-owned categories
 - `GET / POST / PATCH / DELETE /api/transactions` — Paginated, filtered transactions ledger
 - `GET / POST / PATCH / DELETE /api/budgets` & `POST /api/budgets/copy` — Monthly budgets, spent/remaining calculation, and month cloning
-- `GET /api/dashboard/overview` — Multi-currency summary, 6-month trend, category breakdown, and active budgets
+- `GET / POST / DELETE /api/goals` & `POST /api/goals/:id/contribute` — Savings goals and atomic goal contributions
+- `GET /api/dashboard/overview` — Multi-currency summary, 6-month trend, category breakdown, primary goal, and active budgets
 - `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `POST /api/notifications/read-all` — Persistent budget & system notifications
 
 ## Production Build & Single-Service Deployment (Render Free Tier)
